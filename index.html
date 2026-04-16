@@ -1,0 +1,3748 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aynadaki Siz'siniz — Ezber Çalışma Uygulaması</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap');
+
+  :root {
+    --bg:        #0e0f13;
+    --surface:   #16181f;
+    --surface2:  #1e2028;
+    --surface3:  #252830;
+    --border:    #2c2e38;
+    --border2:   #383b48;
+    --accent:    #e8a84c;
+    --accent2:   #8b7fd4;
+    --accent-dim: rgba(232,168,76,0.15);
+    --accent2-dim: rgba(139,127,212,0.15);
+    --text:      #f0ece3;
+    --text-muted:#8a8694;
+    --text-dim:  #52505e;
+    --red:       #e05555;
+    --green:     #4db87a;
+    --fs: 15px; /* Yazı boyutu — JS tarafından güncellenir */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: var(--fs); }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header-left { display: flex; align-items: center; gap: 0.7rem; }
+  .header-logo { font-size: 1.3rem; }
+  .title-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 600;
+    color: var(--accent); letter-spacing: 0.01em;
+  }
+  .title-sub {
+    font-size: 0.72rem; color: var(--text-dim);
+    margin-top: 0.05rem;
+  }
+  .header-right { display: flex; gap: 0.5rem; }
+
+  /* ── Settings button ── */
+  .settings-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text-muted); font-size: 0.95rem;
+    cursor: pointer; transition: all 0.18s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .settings-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+  /* ── Container ── */
+  .container { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 6rem; }
+
+  /* ── Screens ── */
+  .screen { display: none; animation: fadeUp 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Step labels ── */
+  .step-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--accent2-dim); border: 1px solid rgba(139,127,212,0.3);
+    border-radius: 20px; padding: 0.2rem 0.75rem;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; color: var(--text);
+    margin-bottom: 1.2rem; line-height: 1.3;
+  }
+
+  /* ── Dropdown ── */
+  .scene-select-wrap { position: relative; margin-bottom: 1.2rem; }
+  .scene-select-wrap::after {
+    content: '▾'; position: absolute;
+    right: 1rem; top: 50%; transform: translateY(-50%);
+    color: var(--accent); pointer-events: none; font-size: 0.9rem;
+  }
+  select#scene-select {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 0.95rem; padding: 0.8rem 2.5rem 0.8rem 1rem;
+    cursor: pointer; appearance: none; -webkit-appearance: none;
+    transition: border-color 0.18s; outline: none;
+  }
+  select#scene-select:focus { border-color: var(--accent); }
+  select#scene-select option { background: #1e2028; }
+
+  .scene-preview {
+    display: none; background: var(--surface2);
+    border: 1px solid rgba(232,168,76,0.25); border-radius: 10px;
+    padding: 0.75rem 1rem; margin-bottom: 1.2rem;
+    animation: fadeUp 0.2s ease;
+  }
+  .scene-preview.visible { display: block; }
+  .scene-preview-label {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.3rem;
+  }
+  .scene-preview-chars { font-size: 0.85rem; color: var(--text-muted); }
+  .scene-preview-chars span { color: var(--text); font-weight: 500; }
+
+  /* ── Char chips ── */
+  .char-grid { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.2rem; }
+  .char-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 0.4rem 0.9rem;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    font-size: 0.82rem; font-weight: 500; color: var(--text-muted);
+    transition: all 0.18s; user-select: none;
+  }
+  .char-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .char-btn.selected {
+    border-color: var(--accent2); background: var(--accent2-dim);
+    color: var(--text); font-weight: 600;
+  }
+
+  /* ── TTS Toggle ── */
+  .tts-toggle-wrap { margin-bottom: 1.2rem; }
+  .tts-toggle {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.7rem 1rem;
+    cursor: pointer; font-size: 0.88rem; color: var(--text-muted);
+    transition: all 0.18s; user-select: none; width: 100%;
+  }
+  .tts-toggle:hover { border-color: var(--accent2); color: var(--text); }
+  .tts-toggle.active { border-color: var(--accent2); background: var(--accent2-dim); color: var(--text); }
+  .tts-toggle.active .tts-label strong { color: var(--accent2); }
+  .tts-icon { font-size: 1.1rem; }
+  .tts-hint { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.35rem; padding-left: 0.2rem; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: var(--accent); color: #0e0f13;
+    border: none; font-family: 'Inter', sans-serif;
+    font-size: 0.88rem; font-weight: 600;
+    padding: 0.65rem 1.6rem; cursor: pointer;
+    border-radius: 8px; transition: all 0.18s;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted); font-family: 'Inter', sans-serif;
+    font-size: 0.82rem; padding: 0.5rem 1rem;
+    cursor: pointer; border-radius: 8px; transition: all 0.18s;
+  }
+  .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+
+  /* ── Notice ── */
+  .notice {
+    background: var(--accent2-dim); border: 1px solid rgba(139,127,212,0.25);
+    border-radius: 8px; padding: 0.65rem 0.9rem;
+    font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;
+  }
+
+  /* ── Rehearsal header ── */
+  #rehearsal-screen { padding-bottom: 2rem; }
+  .rehearsal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem; gap: 0.5rem;
+  }
+  .rehearsal-info { font-size: 0.75rem; color: var(--text-muted); }
+  .rehearsal-info span { color: var(--accent); font-weight: 500; }
+
+  .progress-bar { height: 2px; background: var(--border); border-radius: 2px; margin-bottom: 1rem; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* ── Chat-style script ── */
+  .script-container {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Direction satırı */
+  .line-block.stage-direction {
+    font-size: 0.75rem; color: var(--text-dim);
+    font-style: italic; padding: 0.2rem 0.5rem;
+    text-align: center;
+  }
+
+  /* Chat baloncukları */
+  .line-block.other-char,
+  .line-block.my-turn {
+    display: flex; flex-direction: column;
+    max-width: 82%; padding: 0; background: none; border: none;
+    animation: bubbleIn 0.25s ease;
+  }
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: scale(0.95) translateY(4px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .line-block.other-char { align-self: flex-start; }
+  .line-block.my-turn    { align-self: flex-end; }
+
+  .char-name {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; margin-bottom: 0.2rem; padding: 0 0.4rem;
+  }
+  .char-name.other { color: var(--accent2); }
+  .char-name.mine  { color: var(--accent); text-align: right; }
+
+  .bubble {
+    display: inline-block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 14px;
+    line-height: 1.5;
+    font-size: 0.92rem;
+    word-break: break-word;
+  }
+  .other-char .bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .my-turn .bubble {
+    background: var(--accent-dim);
+    border: 1px solid rgba(232,168,76,0.25);
+    border-bottom-right-radius: 4px;
+    color: var(--text);
+  }
+  .line-block.current .bubble {
+    border-color: var(--accent);
+    background: rgba(232,168,76,0.08);
+  }
+  .line-block.completed-ok { opacity: 0.5; }
+  .line-block.completed-fix { opacity: 1; }
+
+  .user-said { color: var(--text-muted); font-style: italic; }
+  .correct-answer {
+    display: block; margin-top: 0.3rem;
+    color: var(--green); font-style: normal; font-size: 0.88rem;
+  }
+
+  /* ── Input area ── */
+  .input-area {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 0.85rem;
+    position: sticky; bottom: 0.75rem;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.4);
+  }
+  .input-label {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .input-label.waiting { color: var(--text-dim); }
+
+  .textarea-wrap { display: flex; gap: 0.5rem; align-items: flex-end; }
+  textarea#user-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 0.92rem;
+    padding: 0.6rem 0.85rem; resize: none; min-height: 44px; max-height: 120px;
+    transition: border-color 0.18s; line-height: 1.5; overflow-y: auto;
+  }
+  textarea#user-input:focus { outline: none; border-color: var(--accent); }
+  textarea#user-input:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .mic-btn {
+    flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface2);
+    font-size: 1.1rem; cursor: pointer; transition: all 0.18s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mic-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-dim); }
+  .mic-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+  .mic-btn.recording {
+    border-color: var(--red); background: rgba(224,85,85,0.15);
+    animation: pulse-mic 1s ease-in-out infinite;
+  }
+  @keyframes pulse-mic {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(224,85,85,0.4); }
+    50%       { box-shadow: 0 0 0 7px rgba(224,85,85,0); }
+  }
+
+  .input-footer {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-top: 0.6rem; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .hint-text { font-size: 0.72rem; color: var(--text-dim); }
+
+  .btn-submit {
+    background: var(--accent); color: #0e0f13; border: none;
+    font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600;
+    padding: 0.45rem 1.2rem; cursor: pointer; border-radius: 8px; transition: all 0.18s;
+  }
+  .btn-submit:hover { opacity: 0.85; }
+  .btn-submit:disabled { opacity: 0.25; cursor: not-allowed; }
+
+  .show-answer-btn {
+    background: transparent; border: 1px dashed var(--border2);
+    color: var(--text-dim); font-size: 0.75rem; padding: 0.3rem 0.7rem;
+    cursor: pointer; border-radius: 6px; transition: all 0.18s;
+  }
+  .show-answer-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Feedback ── */
+  .feedback-block {
+    margin-top: 0.4rem; padding: 0.5rem 0.75rem;
+    border-radius: 8px; font-size: 0.78rem; line-height: 1.4;
+  }
+  .feedback-block.partial { background: var(--accent-dim); border: 1px solid rgba(232,168,76,0.3); color: var(--accent); }
+  .correct-text { margin-top: 0.3rem; font-style: italic; color: var(--text-muted); }
+
+  /* ── Completion ── */
+  .completion-box {
+    text-align: center; padding: 2rem 1.5rem; margin-top: 1rem;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .completion-box h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--accent); margin-bottom: 0.4rem; }
+  .completion-box p { color: var(--text-muted); margin-bottom: 1.2rem; font-size: 0.88rem; }
+
+  /* ── Speaking indicator ── */
+  .speaking-indicator {
+    display: inline-flex; align-items: center; gap: 2px;
+    margin-left: 0.4rem; vertical-align: middle;
+  }
+  .speaking-indicator span {
+    display: inline-block; width: 2px; border-radius: 2px;
+    background: var(--accent2); animation: sound-bar 0.8s ease-in-out infinite;
+  }
+  .speaking-indicator span:nth-child(1) { height: 5px; }
+  .speaking-indicator span:nth-child(2) { height: 10px; animation-delay: 0.15s; }
+  .speaking-indicator span:nth-child(3) { height: 7px; animation-delay: 0.3s; }
+  .speaking-indicator span:nth-child(4) { height: 12px; animation-delay: 0.1s; }
+  @keyframes sound-bar {
+    0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
+    50%       { transform: scaleY(1); opacity: 1; }
+  }
+
+  /* ── Permission banner ── */
+  .permission-banner {
+    display: none; background: rgba(224,85,85,0.1);
+    border: 1px solid rgba(224,85,85,0.3); border-radius: 8px;
+    padding: 0.7rem 0.9rem; margin-bottom: 0.8rem;
+    font-size: 0.8rem; color: #e07070; line-height: 1.5;
+  }
+  .permission-banner.show { display: block; }
+
+  /* ── Settings Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65); z-index: 200;
+    align-items: flex-end; justify-content: center;
+    padding: 0;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px 18px 0 0; padding: 1.4rem 1.4rem 2rem;
+    width: 100%; max-width: 520px;
+    animation: slideUp 0.28s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .modal-handle {
+    width: 36px; height: 4px; background: var(--border2);
+    border-radius: 4px; margin: 0 auto 1.2rem;
+  }
+  .modal-title {
+    font-size: 1rem; font-weight: 600; color: var(--text);
+    margin-bottom: 1.3rem;
+  }
+  .setting-row { margin-bottom: 1.2rem; }
+  .setting-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted);
+    display: block; margin-bottom: 0.5rem;
+  }
+  .setting-options { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .setting-opt {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.4rem 0.9rem;
+    cursor: pointer; font-size: 0.83rem; color: var(--text-muted);
+    transition: all 0.18s; user-select: none;
+  }
+  .setting-opt:hover { border-color: var(--border2); color: var(--text); }
+  .setting-opt.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+  .modal-close {
+    margin-top: 1rem; width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); color: var(--text-muted);
+    font-size: 0.88rem; padding: 0.65rem;
+    cursor: pointer; border-radius: 10px; transition: all 0.18s;
+  }
+  .modal-close:hover { border-color: var(--border2); color: var(--text); }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem 0.75rem 5rem; }
+    .line-block.other-char, .line-block.my-turn { max-width: 90%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ayarlar Modalı -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Ayarlar</div>
+    <div class="setting-row">
+      <span class="setting-label">Sesli Okuma Hızı</span>
+      <div class="setting-options" id="speed-opts">
+        <button class="setting-opt" data-val="0.8">Yavaş</button>
+        <button class="setting-opt active" data-val="1.0">Normal</button>
+        <button class="setting-opt" data-val="1.2">Hızlı</button>
+        <button class="setting-opt" data-val="1.5">Çok Hızlı</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Yazı Büyüklüğü</span>
+      <div class="setting-options" id="font-opts">
+        <button class="setting-opt" data-val="13">Küçük</button>
+        <button class="setting-opt active" data-val="15">Normal</button>
+        <button class="setting-opt" data-val="17">Büyük</button>
+        <button class="setting-opt" data-val="20">Çok Büyük</button>
+      </div>
+    </div>
+    <button class="modal-close" id="settings-close">Kapat</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <span class="header-logo">🪞</span>
+    <div>
+      <div class="title-main">Aynadaki Siz'siniz</div>
+      <div class="title-sub">Altan Ohm — Ezber Çalışma</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="settings-btn" id="settings-btn" title="Ayarlar">⚙️</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SCREEN 1: Sahne Seçimi -->
+  <div class="screen active" id="screen-scene">
+    <div class="step-pill">Adım 1 / 3</div>
+    <h1 class="step-title">Hangi sahneyi çalışmak istiyorsunuz?</h1>
+    <div class="scene-select-wrap">
+      <select id="scene-select">
+        <option value="" disabled selected>— Sahne seçin —</option>
+      </select>
+    </div>
+    <div class="scene-preview" id="scene-preview">
+      <div class="scene-preview-label">Bu sahnedeki karakterler</div>
+      <div class="scene-preview-chars" id="scene-preview-chars"></div>
+    </div>
+    <button class="btn-primary" id="btn-scene-next" disabled>Devam Et →</button>
+  </div>
+
+  <!-- SCREEN 2: Karakter Seçimi -->
+  <div class="screen" id="screen-char">
+    <div class="step-pill">Adım 2 / 3</div>
+    <h1 class="step-title" id="char-screen-title">Kim olacaksınız?</h1>
+    <div class="notice">Oynayacağınız karakterleri seçin — diğerlerini uygulama seslendirecek.</div>
+    <div class="char-grid" id="char-grid"></div>
+    <div class="tts-toggle-wrap">
+      <button class="tts-toggle" id="tts-toggle">
+        <span class="tts-icon">🔇</span>
+        <span class="tts-label">Sesli okuma ve sesli giriş <strong>kapalı</strong></span>
+      </button>
+      <div class="tts-hint">Açıkken replikler sesli okunur, siz de mikrofon ile replik girebilirsiniz</div>
+    </div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.2rem;">
+      <button class="btn-ghost" id="btn-char-back">← Geri</button>
+      <button class="btn-primary" id="btn-char-next" disabled>Başla →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Rehearsal -->
+  <div class="screen" id="rehearsal-screen">
+    <div class="rehearsal-header">
+      <div class="rehearsal-info" id="rehearsal-info"></div>
+      <div style="display:flex;gap:0.4rem;">
+        <button class="btn-ghost" id="btn-home">⌂</button>
+        <button class="btn-ghost" id="btn-restart">↺</button>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="permission-banner" id="permission-banner">
+      🎤 Mikrofon erişimi engellendi. Tarayıcı adres çubuğundaki kilit simgesinden mikrofona izin verin.
+    </div>
+    <div class="script-container" id="script-container"></div>
+    <div class="input-area" id="input-area">
+      <div class="input-label waiting" id="input-label">Diğer karakter konuşuyor…</div>
+      <div class="textarea-wrap">
+        <textarea id="user-input" placeholder="Repliğinizi yazın..." disabled rows="2" inputmode="text" enterkeyhint="send"></textarea>
+        <button class="mic-btn" id="mic-btn" disabled title="Sesle gir">🎤</button>
+      </div>
+      <div class="input-footer">
+        <button class="show-answer-btn" id="show-answer-btn" style="display:none">💡 Göster</button>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <div class="hint-text" id="hint-text"></div>
+          <button class="btn-submit" id="btn-submit" disabled>Gönder ↵</button>
+        </div>
+      </div>
+      <div id="feedback-area"></div>
+    </div>
+  </div>
+
+</div>
+
+<script id="play-data" type="application/json">
+{
+  "scenes": [
+    {
+      "id": 1,
+      "name": "İyi Bir Ev",
+      "characters": [
+        "PINAR",
+        "ORHAN",
+        "ARTO"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Oyuncular bütün oyun boyunca içlerine one-z giyer. Fonda hafif, neşeli bir caz çalar. Pınar'la Arto birbirine yakın ve kendiyle meşgul otururken Orhan gitme telaşında bir şeyler yapar.)"
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Kolun nasıl oldu Orhan, bugün daha iyi mi?"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Omzum hala acıyor Pınarcığım ama idare ederim."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Gel biraz daha masaj yapayım istersen. Geçen sefer biraz iyi gelmişti sanırım."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Masaj rahatlattı ama ağrıma pek bir faydası olmadı. Düşünmen bile iyi geliyor canım."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Ah sevgili Arto her daim incesin."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Şımartıyorsun beni Pınar. İnsan sevdiğine özen göstermeli zaten. Bence bir ortopediste gitmelisin. Meslektaşın diye ona bu kadar toleranslı davranmamalısın. Sonuçta onun uzmanlığı \"üroloji\"…"
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Aa, ürolog mu hiç haberim yoktu. Bunu bana neden söylemedin?"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Onun incinmesini istemiyorum. Herkese yardım etme çabası yüzünden bazen alanı olmayan işlere de müdahil olmaya çalışıyor ve bu yüzden çekiniyor biraz."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Bunu iyilik olsun diye yapıyorsa neden rahatsız olunsun?"
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Sanırım şikayet edilmekten korkuyor."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Yapılan şey bir iyilikse kim neden şikayet etsin ki?"
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Kurumlar ve devlet iyiliği kendi tekelinde tutmak ister."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Ama o zaman iyilik toplumsal bir yaygınlaşma göstermez, küçük bir azınlıkta söner gider."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Yani \"iyilik\" bile bir iktidar aracı."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Yess canım."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Peki bizim aramızda da böyle mi sizce?"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Sanmıyorum. Biz birbirimize iyilik yapmıyoruz. Biz sadece iyi davranıyoruz."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Haklısın Orhan. Böylece asla bir borçluluk duygusu yaşamıyoruz."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Dahası, bazen yeterince iyi olmadığımızı sanıp suçluluk duygusu yaşıyoruz. Sevdiklerimize \"iyi davranırken\" sevmediklerimize \"iyilik yapıyoruz\" sanki."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Mesela annenin beni severken söylediği \"çirkin şey\" ile seni severken söylediği \"çirkin şey\" aynı kelimeler olduğu halde başka anlamlar taşıyor."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Haklısın Artocuğum. Sen bana \"çirkin şey\" dediğinde hoşuma giderken annen deyince biraz işkilleniyorum."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Ben çirkin severim biliyorsun. Yoksa ne işim olur senin gibi bir maymunla? Annenin elinden gelen de bu kadarmış artık."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Yahu rahat bırak şu annemi, kadıncağız her seferinde ciddiye alıp üzülüyor."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Didişmeyin bakiim. Hem biz acıkmadık mı halen?"
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Ben çok acıktım. Siz konuşadurun, ben gidip bir şeyler hazırlayayım."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Tamamdır. Bu arada benim öğleden sonra bizim teknisyenin cinsiyet belirleme partisine gitmem gerekiyor. İsterseniz siz de gelin."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Beni karıştırma buna. Doğmamış çocuğa don biçmek bu. Anlamıyorum böyle saçmalıkları."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "İnsanlar önemsiyor bunu. Ne de olsa yeni evliler ve çok meraklılar herkes gibi olmaya."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "\"Bizim neyimiz eksik ki\" ezikliği işte. Ne var hemen çocuk yapacak? Az tanısalar birbirlerini, hayatlarının tadını çıkarsalar fena mı?"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Boşver. Onlar böyle mutlu oluyor demek ki."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Bana kalsa hava hoş tabi ama olan çocuklara oluyor hep. Onları da kendilerine benzetiyorlar. Daha şimdiden cinsiyetine göre kaderi şekilleniyor zavallı bebeklerin. Bıraksınlar doğsun, cinsiyetinin ne önemi var? Sanki anne babalık bir meslekmiş gibi... Hoş öyle olsa bir okulu falan olurdu ya neyse."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Pınar, rahat bırakalım insanları. Onlar da kendi anne babalarından ne öğrendilerse onu yapıyorlar işte."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Bu yüzden hiçbir şey değişmiyor işte. Biri dur dese keşke."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Zihin özgür olmayınca fikir de olmuyor. Tek bir çocuk bile kendi dilediği gibi büyüyemiyor şu kavanoz dipli dünyada."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Alın bakalım. Biraz aceleye geldi kusura bakmayın."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Eline sağlık canım benim ne kusuru… Orhan, Arto?"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Efendim Pınarcığım."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Efendim Pınarcığım."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Sizce biz bir çocuk büyütebilecek yetkinlikte miyiz? Başkalarını eleştiriyoruz da acaba biz ne durumdayız?"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Bilemedim canım, bunun için biraz hazır olmak gerekmiyor mu? Ya da bir ebeveyn duyarlılığı var mı acaba bizde? O duygular, fedakarlık, şefkat falan, ne bileyim, bilemedim."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "O duygular hepimizde bolca var, buna inanıyorum. Ancak, o kendinden vazgeçiş, kendini adama ve o fütursuz özveri doğru bir yol mu emin değilim."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Bütün bunlar tek bir kişiye…"
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Genelde de anneye…"
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Yükleniyorsa eğer, bu hem çok zor hem de adaletsiz değil mi? Neden bir çocuğu büyütmek daha çok annenin işi olsun ki?"
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Erkeklerin ve devletin işine geldiği için olabilir mi?"
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Bu oldukça mantıklı. Orhan, sen hazırlan canım, geç kalacaksın. Akşam görüşürüz."
+        },
+        {
+          "type": "line",
+          "char": "ORHAN",
+          "text": "Haklısın kaçayım ben. Teşekkür ederim Arto kahvaltı için."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Rica ederim."
+        },
+        {
+          "type": "line",
+          "char": "PINAR",
+          "text": "Görüşürüz canım."
+        },
+        {
+          "type": "line",
+          "char": "ARTO",
+          "text": "Görüşürüz canım."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Bedenin Başlangıcı",
+      "characters": [
+        "ANNE",
+        "BABA",
+        "BERFO",
+        "BARAN"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Sahne anne babanın şaşkınlıkla olanları seyreder haldeki yüz ifadesiyle başlar. Patlayan balonlardan çıkan simler arasında sahne açılır.)"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "O da neydi öyle? Bir yanlışlık oldu herhalde. Bana baksana, doktorla konuşmadan kafalarına göre mi hazırladılar bunu?"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Ben de anlamadım valla! Bize sürpriz olsun diye sizinkiler konuşmuştu doktorla. Belki de her kafadan bir ses çıkınca balonları falan karıştırdılar. Ulan yoksa ikiz mi olacak?"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Yok canım ne ikizi, ultrasonda söyledi ya doktor tek çocuk diye. Öyle olsa anlardım, hissederim herhalde, ne bileyim. Bir hata oldu herhalde. Allah allah! Çocuk dediğin ya kız doğar ya erkek!"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Belki de yanlış görmüştür. Zaten kadın doğumdaki ultrason bozuk diye bizi üroloğa yollamışlardı. Adam tek parça şeylere bakmaya alışık ne de olsa. Herhalde görmek istediği gibi gördü. O tuhaf renkli gözlüğü, tuhaf renkli gömleğiyle biraz kafası da karışıktı zaten."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Tabi tabi! Üst üsteydi bebekler ama o tek gördü. Olur mu öyle şey?"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Ne bileyim yorgunluktan göremedi herhalde. Onlar da haklı her hastaya iki dakika bakmak zorunda olunca böyle şeyler normal tabi."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "İyi ama biz kıyafetleri, bebek odasını falan neye göre alacağız şimdi? Kız mı bu çocuk erkek mi? Ne dedi sizinkiler?"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Bana da bir şey demediler. Bence doğumu bekleyelim. Çükü varsa mavi, kukusu varsa pembe alırız."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Ya daha cinsiyeti bile belli değilken eşyaların rengine, şekline, odanın boyasına neye göre karar vereceğiz…? Bir de millet neye göre alacak hediyesini? Eşyalarını alana kadar da çarşaflara sarar koltukta büyütürüz artık. Bana bak sakın bu balonlar falan sizinkilerin kötü bir şakası olmasın! Anana kalsa ben maymun bile doğuramazmışım."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Şaka yapmış, bence doğurursun. Hem rahat bırak şu annemi. Kadıncağız her seferinde ciddiye alıp üzülüyor."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Küçük bir kızken, çocuklarımın olduğu bir ev hayali kurardım. Bir kızım olacak ve onu herkesten koruyarak büyütecek; önce ona pembiş elbiseler, ayakkabılar alacak, daha doğar doğmaz çeyizini düzmeye başlayacaktım. Büyürken de hiçbir şeyini eksik etmeden istediği gibi giyinmesi, oynaması, arkadaşları olması, istediği kadar okuması, başka ülkelere gitmesi, aşık olması gibi canı nasıl isterse öyle yaşaması için elimden geleni yapacağım. Özgür ve mutlu bir kız olsun, kimse üzmesin onu diye herkesle dövüşüp onu koruyacağım. Sonra da evlenip mutlu bir yuvası olması için dişimi tırnağıma takıp çalışacağım…"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Sen sadece hayal kur. Eminim annen de seni aynı sebeple doğurmuştur. Ama gel gör ki sonuç ortada."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Sen anlamazsın bunu! Bir hayalin yoksa bir hayatın da yoktur."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Doğmamış çocuğa don biçmek bu. Ya erkek olursa?"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Yine severim tabi. Ne annem ne babam sevdi beni. Öylesine bir köşede büyüyüverdim. Bu yüzden hep hayal kurmak zorunda kaldım. Sonra belki sen seversin diye seninle evlendim ama sen de öküz çıktın! Cins erkek olunca sonuç bu oluyor işte."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Maymundan öküze ne çabuk geçtin? Her şeyin suçlusu benim değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Evet sensin! Erkek olduğun için sensin. Kadınları, çocukları öldüren sensin! Savaşları çıkaran, milyonlarca insanı katleden, tecavüz eden de sensin. Ama sorsalar, her erkek aynı değil, ben diğerleri gibi değilim falan filan. Aynı boksunuz işte."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Neler diyorsun sen ya? Benimle ne alakası var bunların? Neyini eksik ettim kadın? Yediğin önünde yemediğin arkanda. Sabahtan akşama kadar evde götünü büyütüp durdun. Bir kez olsun sana git çalış demedim. Kirada oturtmadım, fatura ödetmedim. Başkaları gibi seni dövmedim, aldatmadım, gezdirdim, giydirdim. Tek işin şu küçük evi çekip çevirmekten ibaret."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Allah senin de sevgi anlayışının da belasını versin! Bu mu yani sevmek? Bana iyi davranınca, çalışmama izin vermeyince, ev işlerini bana bırakınca sevmiş mi oluyorsun? Yuh sana! Allah belanı versiinn! Yuh, yuuhh!"
+        },
+        {
+          "type": "direction",
+          "text": "(Sahne kararır, hastaneye gelirken aydınlanır)"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Koş koş çabuk ol! Suyum geliyor, koş yetiştir beni."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Tamam tamam dur, sık dişini, geldik. Bu kadar bağırmana ne gerek var acaba? Etini mi koparıyorlar? Sabırlı ol az, ortalığı ayağa kaldırdın! Herkes bize bakıyor. Az edep yahu!"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Ben zevkimden mi bağırıyorum? Burası doğumhane. Doğum sancısı diye bir şey duymadın mı sen?"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Tamam tamam anladık, bağır sen. Fırsatını buldun ya keyfini sür, rezil et beni."
+        },
+        {
+          "type": "direction",
+          "text": "(Anne doğum çığlığı atar. Berfo ve Baran büyük, şeffaf bir paket folyosu içerisinden dans ederek çıkar.)"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Hassi…! Bu nereden çıktı şimdi? Hani tek çocuktu? Balon şakası \"şaka\" değilmiş! Yuh! Büyüyüp mü doğdular bunlar? Ah be kadın çektiğin acı azmış bile! Yani, kolay mı böyle \"kocaman\" ikiz doğurmak? Ben bile ecel terleri döktüm dışarıda. Vallahi çok geçmiş olsun."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Abarttığımı mı düşündün rezil herif! Hem dayanmaktan başka çarem mi vardı sanki? Dua et ki ölmedim. Başına kalacaklardı yoksa. Ama ama nasıl ikiz olur? Ultrasonda söyledi ya doktor tek çocuk diye. Hay allah! O salak da nereye baktıysa o sırada!"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Yahu ben bir tanesinden bile korkuyordum, ikisine birden nasıl bakacağım şimdi? İnsanın ne parası yeter ne zamanı. Kolay mı baba olmak bu devirde?"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Sen mi bakacaksın körolasıca? Ben besleyip büyüteceğim, senin tasan neye acaba? Daha evdeki kedinin hazır mamasını veremiyorsun! Nasıl bakacakmış! Kolay mı anne olmak bu devirde?"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Başlatma kediden şimdi. Nesini seviyorsan şu hayvanın! Bir de onun boğazı var başımda. Bu kadar masrafı nasıl karşılayacağım ben peki?"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Senin allah belanı versin sünepe herif…"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Daha nasıl verecekse artık!"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Amaan neyse ne. Yapacak bir şey yok doğdular bir kere. Sonuçta bizim çocuğumuz nasıl olsa büyütürüz. Çocuğu veren allah rızkını da verir inşallah."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Verir inşallah!"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Verir tabi vermez mi hiç? Ay ayy şunlara baksana ne tatlılar. Baksana yanakları pespembe, gül gibi güzel bir kızımız oldu…"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Paşalar gibi, delikanlı bir oğlumuz oldu. Kaşlara bak nasıl da çatık. Tosun gibi maşallah. Kaderleri de güzel olur inşallah!"
+        },
+        {
+          "type": "direction",
+          "text": "(Sahne, sert bir gong sesiyle hızla kararır. Berfo ve Baran sahnenin kenarına oturup ayaklarını sallandırırlar.)"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Daha yeni doğduk, başlarına ve başımıza neler geleceğinden habersiz nasıl da sevindiler bakar mısın? Sanki bizden önce bir hayatları olmuş gibi, bizi bahane ederek hayatlarında yeni bir döngü yaratmaya çalışıyorlar. Ne kadar yapay ve yalan bir dilek! Bizi yaşatma adına kendilerini yok edecekler."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Gerçekte neye seviniyorlar peki? Kendi mutsuzluklarını bir süre fark etmeyecek, bizim üzerimizden bir yaşam masturbasyonu yapacaklar. Tam anlamıyla bir sahtecilik ve kendini kandırma bu."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Artık işyerinde, kahvede, akrabalar arasında gururla \"normal\" bir erkek olarak davranabilirim. Herkes bana daha fazla saygı duyup beni aralarına kabul edecek."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Bence, herkes gibi \"normal\" birer kadın ve erkek oldukları için seviniyorlar. Yani, elaleme ve kendilerine gerçek bir karı-koca olduklarını kanıtlıyor, evlilik ve aile kurumunun gereğini yapmış oluyorlar."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Galiba ben artık bir kadın değil \"anneyim\". Bu iyi bir şey mi, kötü bir şey mi bilmiyorum. Acaba iyi bir anne olabilecek miyim?"
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Hmm! Benim artık bir karım yok mu yani? O artık anneyse benim karım kim? Ya da ben artık sadece bir baba mıyım? Acaba iyi bir baba olabilecek miyim?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Çok saçma, sadece dünyaya gelmemiz bile onlar için bir dert ve kaygı aslında. Artık hayatları boyunca bizimle uğraşacaklar. Ama henüz ne yapmaları gerektiğine, nasıl anne-baba olunacağına dair hiçbir şey bilmiyorlar. Biz doğunca kendiliğinden bunu bildiklerini sanıyorlar."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Bilemediklerimi anneme sorarım."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Bilemediklerimi babama sorarım."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Evet. Hiç bir şey bilmiyorlar ve bunu bizimle öğrenecekler. Daha da kötüsü, yine bunu \"bilmedikleri kendi örnekleriyle ortada olan\" anne babalarına soracaklar."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yani, bilmeyen anne babalardan, öğrenilmemiş bir anne babalık… Ama onlar bilmediklerini anladıklarında biz çoktan büyümüş olacağız. Yani geç kalacaklar."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Bilmedikleri için, mutlu olmamızı sadece \"temenni\" ediyorlar aslında. Mutluluk dilemekle gerçekleşen bir durum değil ki. İçinizden herhangi biri anne-baba olmak için bir okula gidip eğitim, sertifika aldı mı? Ne? Öyle bir sertifika yok mu? Ama balık tutmak için bile var!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sürekli ihtiyaçlarımızı karşılayıp bizim için bir şeyler satın alacaklar. Kreşlere, okullara, kurslara yollayacaklar bizi. Sanki dünyaya \"bir şey\" olmak için gelmişiz gibi. Sanki başarı ile mutluluk aynı şeymiş gibi."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Yemeyip yedireceğim. Yeter ki hiçbir şeyden mahrum kalmasınlar."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "Giymeyip giydireceğim. Yeter ki okuyup adam olsunlar."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Her yerde, her şeyde ve mümkün olan her zamanda hazır olmalıyız."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Sanki her şeyi bilmemiz mümkünmüş gibi"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sanki her şeyi bilmek mutlulukmuş gibi."
+        },
+        {
+          "type": "line",
+          "char": "BABA",
+          "text": "O benim Can'ım"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "O benim Canan'ım."
+        },
+        {
+          "type": "direction",
+          "text": "(Ayağa kalkarlar, yan yana soğuk bir heykel gibi dururlar)"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Adım: Canan, \"Sonra BERFO olacağım\". Cinsiyetim: Kız. Boyum: 38 santim, Doğum ağırlığım: 3 kilo 100 gram. Bedensel Halim: Bebek. Milliyetim: Bebek. Dinim: Bebek. Yasalara, beklentilere ve normlara uygunum."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Adım: Can, \"Sonra BARAN olacağım\". Cinsiyetim: Erkek. Boyum: Kırk bir santim, Ağırlığım: 3 kilo 700 gram. Bedensel Halim: Bebek. Milliyetim: Bebek. Dinim: Bebek. Yasalara, beklentilere ve normlara uygunum."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Baksana, sapasağlam ve sağlıklılar. Bir anne baba daha ne ister?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Biz kendimiz için doğmadık. Bir dileğin ve beklentinin içine, ileride biz de doğurmak ve düzeni devam ettirmek için doğduk. Baksanıza, bizden neler bekliyor ve bize neler yapacaklar. Her şey önceden en ince noktasına değin düşünülmüş. Şimdii bu beden bizim mi ve bu hayatı bizimmiş gibi yaşayabilecek miyiz, merak ediyorum!"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Aile Sofrası",
+      "characters": [
+        "ANNE",
+        "BARAN",
+        "BERFO"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Ortada klasik bir yemek masası. Masada boyutları abartılı biri mavi, biri pembe iki tabak, bardak ve sandalye.)"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Annem derdi ki…"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "\"Canan'ım, güzel kızım benim, bak, sana üzerinde kırmızı yeşil çiçekleri olan pembe tabak ve bardaklar aldım! Hoşuna gitti değil mi? Elbiselerin de odan da hep bu renklerde, ne güzel değil mi kızım? Hem boyu da çok kısa değil, otururken rahat edersin. Kızlar kırmızıyı sever, değil mi..?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "\"Ya anne renklerle kız olmanın ne ilgisi var? Hem sen kırmızının sevişme sinyali olduğunu, erkeklerin ilgisini çekmek için kadınlara dayatılmış bir renk olduğunu biliyor musun? Kırmızı ruj ya da allık, elbise falan, bunları kızlar değil erkekler sever. Hem ben daha çocuk sayılırım. Kime ne sinyali yollamam gerekiyor, aklını mı kaçırdın\" diyemezdim. Çünkü o bunu anlamazdı."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bana da…"
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "\"Can'ım, benim aslan oğlum, paşam, soyumuzun kütüğü, yakışıklı prensim! Bak sana da mavi tabak ve bardak aldım! Hem sen erkek olduğun için sana daha çok et koydum. Bol protein yemelisin! Ye ki güçlü kuvvetli ol. Erkek gibi beslen, erkek gibi yaşa. Otururken aç bacaklarını rahat et, yayıl, ohh paşam benim!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ohh bir sana düzülen övgüye bak bir de bana konulan ölçüye bak. Ayrımcılık daha biz çocukken başlıyor işte."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Doğru söze ne denir? Ne güzel değil mi? Bana protein, sana stereotip. Ama kabul etmeliyim işe yaradı. Bu sayede her iki cinsin de ilgisine mazhar oldum."
+        },
+        {
+          "type": "line",
+          "char": "ANNE",
+          "text": "Canan, az ye çocuğum. Sonra, şişman çirkin bir kız olursun, seninle evlenmezler. Bakımlı ve güzel olman gerekir. Ortalık bir sürü güzel kadın dolu. Sen hepsinden daha güzel olmalısın ki beğenilme şansın artsın. Bunları senin iyiliğin için söylüyorum. Evlenene kadar dikkat et, çocuğunu doğur, ondan sonra ne istersen ne kadar istersen yer, salarsın kendini. Narin ve çekici olmalısın. her şeye karışıp ulu orta kahkaha atma! Kısık sesle konuş yoksa seni yollu falan sanırlar…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "O yüzden mi şimdi bağıra bağıra konuşuyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Hayır! Öfkeli olduğum için canım! Annemin dediklerini ciddiye alacak olursam ohoo! Günümün yarısını makyaja, kıyafet seçimine falan ayırmam gerekiyor. Çünkü güzellik artık bir estetik değil bir rekabete dönüştü. Herkes birbirini harcıyor, eziyor bu uğurda. Üstelik bunun için satın almam gerekenlere harcayacağım para beni daha da yoksullaştıracak. Ben güzel görünen bir fakir değil, normal görünen bir fakir olmak istiyorum. Oturuşum, bakışım, kaşığımı tutuşum, yemeği çiğnemem, yürümem, yok ince giyme, yok bacaklarını açma, eteğini topla! … Ayyhş! Bezdim valla ya! Sürekli gelinlik kız normlarıyla beslenince kendimi mal pazarında dişlerine bakılıp satılan bir ata benzetiyorum. İşte o zaman anladım ben, annemin istediği kız değildim. Duygularım açısından bakınca ben aslında kimsenin isteyeceği bir kız değilim."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hı hı görüyorum, normlara pek de uygun değilsin. Keşke biraz olsun anneni dinleseydin. Sıska şey!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Cinsiyetçilik yapma Baran!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Afedersin, haklısın. Bazı şakaları çok düşünmeden yapıyoruz."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Kim olduğumla değil kim olmam gerektiğiyle ilgilendiler. Her genç kız gibi ideallerim olmalıymış. Şimdi, artık var olmayan ideallerimi, hayallerimi böbreklerimden taşlarla düşürdüm kanaya kanaya. Sancılar içinde daha bu yaşta doğurmak zorunda kaldım kendimi. İdeallerim olması gerekiyormuş, peh! İdeallerimi ağrı kesicilerle unutturdum kendime. Yüzüne baktığım, masalarında oturduğum herkes ideallerim olması gerektiğini söyledi hep. Kendimi yeniden bulup koyabilsem önlerine \"Hepsi sizin, ben sizinim, alın parçalayın beni, yeter artık\" derdim."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben, dayanılmaz acılardan kurtulmak için bir mesih gibi, yükselirken göğe; pişmanlık ve acıyla sorarsınız birbirinize \"İdealleri neydi ki bu kadar acı çekti?\" diye. Benim sizin zulmünüze katlanırken dolan gözlerime, kibrinizi kendinize ayna yapıp bakarsınız belki. Bende zerresi bile olmayan hırslarınız, delicesine yaşama tutkumu ve ideallerimi yok ederken, tüm gücünüzle üzerime boca ettiğiniz idealleriniz beni çürüttü. Size benzemek ya da benzememek için mahvettim kendimi. Ondandır hep masalarda gözlerimin ellerimi izlemesi. Daha içimdeki karmaşayla başa çıkamazken bir de sizin beni mutsuz etmeniz yok mu? … Ah siz ve idealleriniz dayanılır gibi değilsiniz!"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Müfredat",
+      "characters": [
+        "ÖĞRETMEN",
+        "ÖĞRENCİ 1 (BARAN)",
+        "ÖĞRENCİ 2 (BERFO)"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Ekranda yazı tahtası üzerinde \"NE MUTLU NORMALİM DİYENE\" yazısı. Aynı masa okul sırası olarak kullanılır. Lise yılları.)"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Neyse… Bugün biraz matematik öğreniyoruz. Konumuz integral. İntegral, bir fonksiyonun türevinin tersidir. Türev, bir kişinin anlık tepkisini ifade ederken integral bunun toplamında yani sonucunda bireyin ve toplumsal dokunun kalıcı halini ifade eder. Bir birey tek başına kişi bile değilken, topluluk içinde anlamlıdır. Yani toplum bireylerden oluşurken birey toplumda yok olur. Yani toplum, aslında yok edilmiş bireylerin toplamıdır. Bunun olabilmesi için insanları topluluk içinde parçalara bölmek gerekir. Çünkü bir bütünü yönetebilmenin yolu, onu kendi parçalarına ayırmaktan geçer. Önce ikiye, dörde ve on altıya ayırır; sonra daha da ayrıştırıp türevleri başka parçalara bölüp devlet ve aileyle çarpar! Kadın ve erkek olarak toplanır vee içindeki \"insan\" çıkartılıp normal birer vatandaş haline getirilir. Sonra rollerine göre dizayn edilip ülke içine dağıtılır. Buna \"society engineering\", yani \"toplum mühendisliği\" denir."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Ama bu hiç…"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Sabırlı ol çocuğum! Daha konuyu bile bilmiyorsun!"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Ama siz öğretmiyor dayatıyorsunuz! Tam da az önce dediğiniz şey bu."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Neyse… Ne sandın ya? Buraya bunun için geldiniz zaten. Neyse ne, sadece dinle. Bu nasıl olur? Şöyle: bir fonksiyonun belirli bir aralığının altında kalan alanını veya bir niceliğin toplamını bulmak için bir yöntem kullanılır. Yani insanlar sistemde neye ihtiyaç varsa ona göre şekillendirilir. Sistemi dev bir makine olarak düşünün. Bu makine çağın gereklerine ve makinenin sürekli yenilenmesi zorunluluğa göre yeniden ve yeniden ve yeniden kurulmak ve geliştirilmek zorundadır. Ve sizler, yani bizler, yani aynadaki tüm yansıyanlar bu işleyişe hizmet etmek için şekillendirilir ve ayarlanırız. Yani toplum denilen \"şeyin\" belli sosyal, siyasal ya da ne bileyim geleneksel, dinsel, ahlaki yapılanması denilen zımbırtılar tamamen bu uyumun devamı için vardır."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Ama bizler makine değiliz ki! Duygularımız var… Kişisel farklılıklarımız, hayallerimiz…"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Neyse… Siz öyle sanmaya devam edin. Duygular işgal edilir, hayaller demokrasi şemsiyesi altında size birer seçenekmiş gibi sunulur; sonra da ihtiyaçlara göre gerekli yerlere yerleştirilir. Ve siz özgür iradenizle bir seçim yaptığınızı sanırken aslında bir demokrasi faşizmi yaşadığınızı asla anlamazsınız."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Yani bizim bir anlamımız yok mu? Anne, baba, sevgi, aşk, erdem, iyilik… Bizi hayvanlardan ayıran insan olmanın tarifinin, maddeyi manadan ayıran ve hayatı yaşanır kılan tüm bu değerlerin aslında bir saçmalık olduğunu mu söylemeye çalışıyorsunuz?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Bak baak, laflara bak… Sen bana laf mı yetiştiriyorsun? Neyse… Biz onları kutsarız. Böylece onları dokunulmaz hale getiririz. Onları tartışamaz, değiştiremezsiniz. Bir kaç zeki insan dışında kaçınız kutsal anne, baba, kardeş, sevgili, fahişe, köle, işçi, faşist, devrimci, dinci gibi kavramları gerçekten sorguladınız?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Oha kavramlara bak! Nasıl sorgulayalım ki, kutsal demediniz mi?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Neyse ne! Bu sorgular bizim haddimiz değil. Bizim yapmamız gereken, erkeğin, kadının ve çocuğun, en çok da kadının ve çocuğun, birer ganimet olan bedenlerini sistemin bu ulvi amacına uygun hale getirmektir. Ruhumuz uçucu ve değişkendir, kolayca değiştirilir. Kutsal devletimiz her şeyin en doğrusunu bilir…"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Ne yani kreşler, okullar ve yasalar bize iyilik olsun diye değil de bizi dönüştürmek için mi var? Hani biz kendi mutluluğumuz, geleceğimiz için geliyorduk okula?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Neyse… Büyükleriniz sizin için en iyisini biliyor zaten, boşu boşuna sorgulamayın."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Ah elbette! Şey, ehm peki, herkes böyle olmak zorunda mı? Ya da \"Ben böyle olmak istemiyorum. Ben kendi duygularımı, arzularımı yaşamak istiyorum.\" diyen oluyor mu? Diyelim ki oluyor; onlar ne yapıyor, ve siz onlara ne yapıyorsunuz peki?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Amma da sordun ha! Neyse… Olmaz olur mu? Elbette buna direnen, anlamayan ya da kabullenmeyen sütü bozuklar çıkar. O zaman onlara ''kutsallaştırdığımız'' bu değerlerle; aile, fıtrat, işsizlik, namus gibi bir çok tehditle yön veririz ve yola gelirler. Amaa ilginç bir şekilde bu itirazlar en çok kadınlardan çıkar. Cadılar mesela…"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Cadılar mı? Bu da nereden çıktı şimdi?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Onlar hep vardı. Çünkü onlar bu kutsal değerlerle bile yola gelmeyecek kadar asiydiler. Orta Çağ'da bu kadınların üç buçuk milyonunu yakarak, kazığa oturtarak, tecavüz ve baltayla doğramak gibi yöntemlerle yok ettiler. Amaa ve de fakat onlar, yani o cadılar, yine de asla vazgeçmediler. Bugün, o yaktıkları cadıların torunları geziyor ortalıkta. Sizin gibi açık fikirli, sorgulayan… Neyse… Son söylediklerimi unutun."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Aman allahım! Peki erkekler neredeydi? Sonuçta yakılanlar onların kızları, kadınları, anneleri değil miydi?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Evet öyleydi, ama bu o cadıları kurtarmaya yetmedi. Neyse… Erkekler suskundu o sıra, tıpkı bugün olduğu gibi. Çünkü cellatlar ve karar vericiler o zaman da hep erkekti. Tek tük itiraz edenler oldu elbet ama doğrusu bu onların bile işine geliyordu. Kadınlar erkeklerin onlardan bekledikleri toplumsal rollerden memnun değillerdi. Annelik, bacılık, kızkardeşlik falan gibi… Bu refah onları mutsuz ediyordu."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Kadınlar burada neye itiraz etti ki? Toplum onları anne, bacı, kızkardeş, ev kadını yapmak istiyor. Allah da onları doğurmak, çocuklara bakmak, erkeğe zevk vermek, ev hayatını idare ettirmek için falan yaratmış ve üstelik bu onların fıtratında var. Hem bu bir kadını kutsal, onurlu, namuslu yapıyor. Normal olan da bu değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Ne diyorsun sen ya..?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Ama öyle değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Kadın değilsin, anlamazsın… Neyse… Sonra, onlara biçilen bu rollerle kadınlar bir insan olduğunu ve var olmanın başka anlamları da olması gerektiğini düşünmeye fırsat bile bulamazlar. Bunların dışına çıkmak ya da farklı olmak isteyen olursa onlara çirkin, değersiz, kısır, yollu, şeytan, lezbiyen, trans, komünist falan dendi. Toplum bunlardan haz etmedi ve onları ''normal'' yapmak için daha da fazla uğraştı."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Hmm! Kadın olmak ne zormuş! Sanırım bu kukuyla ilgili bir sorun. Neyse ki benim pipim var. Peki ya erkekler?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Erkeek… Neyse… Onlara biraz daha ayrıcalıklı davranılır. Güç ve iktidar verilir. Ve bu gücün kuvveti mümkün olduğunca abartılır ki bunun altında ezilsinler. Çünkü, bir gücün kuvveti yendiği dirençle ölçülür. Onları üstünlük sarhoşluğuyla mest eder, arzularını kışkırtıp ortalığa salarlar."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Peki bu güç ne işe yarar mutlu olmadıktan sonra? Kadınlarla eşit olsalar daha rahat etmezler mi?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Eşitlik yenilenlerin arzusudur. Neyse… Onlar bu güçle canının istediği her ineği becerebilecek bir boğa sanırlar kendilerini. Oysa hepsi aslında ruhen hadım edilmiş öküzdürler. Sperm üretirler ve doğadaki tek varoluş sebepleri de budur."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Desenize erkek denilen cins aslında damızlık."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Eh işte biraz öyle. Neyse… Erkek güçlüdür, liderdir, evi geçindirir, savaşır, canı isterse canının istediği her şeyle sevişir. Ki onların canı hep ister. Bu nedenle her türlü buhranda, savaşta, kıtlıkta, göçte, isyanda onlara kadın, çocuk, hayvan vaad edilir. Düzüşmek bir erkeğin itici gücüdür. Ne kadar çok şaaparsa o kadar iyi erkek olduğuna inanır. Aslında erkek, sistem tarafından taşakları kavranıp devamlı sıkılan bir testosteron organizmasıdır."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 2 (BERFO)",
+          "text": "Desenize erkek olmak da kadın olmak da çok matah bir şey değil. Bize verilen kimlik ile roller dağıtılıyor; buraya kadar anladım. Neden kimliklerimizde cinsiyet ibaresi var? Cinsiyetimizin bilinmesi neden önemli? Daha kim olduğumuzu bile bilmiyorken kimlik rengi, cinsiyet, din, coğrafya gibi özellikleri kimliğimize kazıyarak kim olacağımıza ve bize nasıl davranacaklarına karar veriyorlar."
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRENCİ 1 (BARAN)",
+          "text": "Ama devlet yanlış yapmaz ki vardır bir bildiği. Üstelik yanlış olsa bile yanlış değildir o, değil mi öğretmenim?"
+        },
+        {
+          "type": "line",
+          "char": "ÖĞRETMEN",
+          "text": "Şey, bazen yapıyor aslında da, hadi neyse… Ama biz anlamayız pek bu işlerden. Biz öğretmenlerin görevi de aslında budur. Zaten okul, devletin insanlara şekil verdiği bir beyin yıkama kurumudur. Vee eğitim öğretim kutsaldır. Kutsal mıdır? Ya aile? Ya devlet? Sahi kutsal nedir? Amaan, ne diyorum ben.. Neyse ne…"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Ergenlik",
+      "characters": [
+        "BARAN",
+        "BERFO"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Ortada bir ayna, ev ortamı. Bir şeyler içip yemek yedikleri sakin bir ortamdır.)"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Baran, bütün çocukluğumuz yasaklarla ve korkularla geçti. Ergen olduk. Bedenimizde olan bitenleri anlamaya, arzularımızı yaşamaya çalıştık. Ama yasaklar ve korkular da bizimle birlikte büyüdü sanki. Ne yapsaydık yani?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ergenlik… İnsan yaşamının anlamsızca kategorize edilmiş evrelerinden sadece biri Berfo. Oysa insan yaşadıklarının toplamı, yaşayacaklarının da sentezidir. Cinsel seçim ya da varoluş, genomların ve evrimsel sürecin zorunlu kıldığı doğal bir seleksiyondur. Yani Berfo'cuğum, biz sadece kadın ve erkek değiliz."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Bence daha da fazlası. Aslında tüm insanlar birer mutanttır. Çünkü kimse ötekinin aynısı değildir. Sana ''Sen erkeksin'' denildiğinde buna uygun bir format da veriyorlar ve sen bu formata uygun bir erkek gibi davranmaya başlıyorsun. Bu bir cinsiyet oforisi değil disforisidir. Yani, halinden memnun ya da değilsindir. Memnun değilsen, başın belada demektir."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bundan kime ne? Bizim bedenimiz, bizim kararımız."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "İnsan, sadece bir bedenden ibaret değil ki. İnsan, üreme dürtüsünü aşka, şehvete, arzuya, sevince, zevke ve mutluluğa çevirebilmiş bir tür. Ama ne yazık ki bunu köşe bucak kaçarak, korka korka, utana sıkıla yaşamak zorunda kalıyor. Ve bunu yaşayamadığı için hem ruhuna bir ket vuruyor, hem de bedenine. Yani kafa sağlam olmayınca beden de sağlam kalamıyor. Yani…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yani?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Yani Baran'cığım, kafamız sağlam olsa çok daha güzel sevişeceğiz."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ay keşke, nerdee?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Senin de aklın fikrin şeyinde ha."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sanki seninki başka yerde. Hem ne yapayım, içimde sürekli bir üreme dürtüsü var."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Yani \"çok\" keyifli olacakken \"çok\" yasak ve günah olmuş her şey. Ne çelişki ama! Aynadaki yansımam her gün daha da yabancı bana ama ben bana dayatılanı kabul edip rolüme giriyorum. Yani yaratılışın başlangıcı, öznesi, otoritesi, askeri, polisi, kamusal alanın, yatağın hakimi ve tüm iktidarlara sahip erkeğin rolüne! Peki ya kadın..? Kadın, erkeğin koltuk değneği ve iktidar arzusunun yegane nesnesi."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İktidarlı ya da iktidarsız, önemli olan erkektir nasıl olsa. Bak bana, bedenim erkek ama içim ne kadın ne erkek."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ama hem kadın hem erkek. Bir kadın bedenindeyim. Ama arzularımın cinsiyeti yok, yine de korkak bir kadın yerleşti içime. Beklediği gibi olmadığım için annem kaygı içinde her gün dua ediyor tanrıya. Adet gördüm; yani bir gün pat diye kanayıverdim, ve kimse bununla ilgili önceden bir şey söylemedi bana. Yıllarca bunun kirlenmek olduğunu sandım; ki \"bazıları halen öyle sanır\". Ben kendime yabancı, uzak ve sorularımla başbaşaydım. Öyle bir yalnızlık işte… Hani en azından biçtikleri rolü anlasam gam yemeyeceğim. Ben cennetin ödülü, cehennemin sebebiyim. Anlamadınız mı? Yani, erkeğin arzusu iken normal, korkusuyken şeytanım."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İnsan kendini bazen ya da sürekli öteki hissedebilir. Çünkü cinsiyet akışkandır. Ve bu bizim için bir sorun bile değilken; sizin için sorun. Çünkü sizin arzunuz alıştıklarınız üzerinden şekilleniyor. Sizin için başka olana \"öteki\" diyorsunuz. Öteki olan kim aslında?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Kim?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kimse değil, sorun haline getirilen şey! Yani sex, yani sevişmek, oynaşmak, haz almak, adına ne dersen de! Ya bizi düzmek ya da yok etmek üzerine inşa edilen bu tuzak. Sorun bu! Bu nedenle bize yapılan her zulüm ve inkar, reddedilen \"öz\"dür aslında. Çünkü insan kendini ötekinin arzusunda var ediyor. Öteki yoksa arzun da yoktur!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ayna kimi yansıtır Baran? Seni mi yoksa sana giydirilmiş \"ötekini\" mi?"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Cinsiyet Atama Ofisi",
+      "characters": [
+        "DEVLET",
+        "BARAN",
+        "SATICI"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Martı dansı ve müzik sahnesi. Derken oyunun delisi elinde tüfekle onları tek tek vurur. Berfo ve Baran kutulara düşer. Tempo tutarak şiiri okurlar.)"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Şimdi bu ölümler tanrının arzusu muydu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bunu asla bilemeyeceğiz. Tanrı bunu…"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "\"Neden istesin\" mi diyecektin?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hayır o değil, ölüm elbette yaşama dair ama öldürülmek, bunu anlamıyorum ben. Tanrının ölümü ayarlamış olmasında bir sorun yok. Sorun, buna insanın karar verebiliyor olması. Sence bu insanın hadsizliği ya da ona şirk koşmak değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ama hayvanlar da öldürüyor birbirlerini."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Onlar yiyecekse öldürüyor, biz öldürdüğümüz insanları yiyor muyuz Berfo?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ben tanrı olsaydım \"sümme haşa\" buna engel olurdum."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bunun için katı ve güçlü bir iraden olması lazım, nasıl yapacaksın?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Hmm! Tabii ki tanrı olamam… Ama belki bunu seninle bir oyun oynayarak deneyebiliriz."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Oyun mu? Bilemedim… Nasıl bir oyun?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ehm… Şöyle… Tut ki ben tanrıyım ve sen baştan yaratılmak istiyorsun. Tabi yine nasıl biri olacağını sen seçemiyorsun; artık ne çıkarsa bahtına…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hmm… Biraz riskli ama, tanrının ve insanların gücüne gitmeyecekse olur. Sonuçta bir oyun bu."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Gitmez gitmez. Günahı yok, sadece bir oyun bu."
+        },
+        {
+          "type": "direction",
+          "text": "(Masaya geçer karşılıklı otururlar, Berfo Tanrı rolüne bürünürken mübaşir kolluğu takar, tuhaf kıyafetlerle biraz sürrealist biraz şapşik bir tarzda giyinir.)"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Şimdi seni baştan yaratacağız. Tıpkı şarkılarda olduğu gibi. Ama doğumdan itibaren. Hazır mısın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ay çok heyecanlandım. Umarım istediğim gibi biri olurum."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Ebeveynler seçildi… Aşık edildi evlilik mevlilik yapıldı kavgalar edildi, ayrılık aşamalarına gelindi gidildi sonra evliliği kurtarmak için ailenin ve çevrenin tavsiyeleri ile çocuk yapmaya karar verildi veee dölleme gerçekleşti."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yuh sana Berfo! Bu yüzden mi çocuk yapılır?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Bana Berfo demeyi bırak. Başka nedenlerle de yapılır tabii ama en çok bu yüzden yapılır. Devam edelim. Coğrafya, dil, ev, mahalle, maddi durum, esnaflar, mülki amirler, siyasal ortam, iyi ve kötü arkadaşlar ve komşular seçildi…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Tamam tanrıcığım. Ama bunlar eski hayatımın aynısı. Hani beni baştan yaratacaktın? Aynı şeyleri tekrar mı yaşayacağım, hayır, istemez. Ben vazgeçtim, oynamayacağım."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Ya daha oyunun başından mızıkçılık yapma!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İyi, peki tamam. Her şeye zaten sen karar veriyorsun, senin kararını tartışmak benim ne haddime?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Öyle elbet çünkü ben tecrübeli ve becerikli bir tanrıyım. Bana güven. Eveet, hazır mısın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hazırım, hadi başla bakalım."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Buu! Buuu! Vincit Omnia Veritas; Dubito, Ergo Cogito, Ergo Sum. Huu! Senden bir şaheser yaratacağım Baran. Ars Longa, Vita Brevis! Gadol Elohai, Shiru ki Gadol Elohai, Kol echad Yirei, Ki gadol Elohai."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hiçbir şey anlamadım. Dediklerine bir cevap vermem gerekiyor mu?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Hayır hayır, ben şu anda kutsal güçlerden yardım aldım. Seni kendi suretimden yaratacağım. Benden daha güzeli yok çünkü. Eveeet… Biraz uzun bir boy, geniş omuzlar, duru ve parlak bir ten, kalın, yay gibi kaşlar, haa dur dur, uzun kirpikler, derin gözler ve manalı bakışlar, koyu ve aslan yelesi saçlar. Hmm iyi oldu. Şimdiii yüze anlamlı bir ifade, karizmatik ve çekici bir duruş, aşırı özgüven, biraz çekingenlik ve delice bir arzu. Vee kışkırtıcı, baştan çıkarıcı kaslar…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yani bol bol sex, harikasın tanrıcığım."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Dur kafamı karıştırma. Aklın fikrin şeyde hep. Haa şey demişken ne kadar olsun?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sen ne kadar uygun görürsen."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Oha yaa! Hah bu iyi. Kıymetini bil. Şimdiii, bol testosteron ve biraz östrojen ekleyelim."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ay testosteronu anladım da östrojen neyime lazım?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Her insanın malzemesinde var bunlar; o yüzden koymak zorundayım."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Miktarını doğru ayarladın umarım, sonra başım belaya girmesin."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Ben varken başka kim verebilir ki senin belanı? Din, aile baskısı, moda, tik tok, siyaset, sosyal çevre gibi şeyler zaten doğduğun yerde eklenecek sana ama ben yine de bir kader altyapısı yükleyeyim. Hmm güzel. Şimdi, cinsiyetini seçelim. Söyle bakalım şu anda son şansın. Erkek olmaya razı mısın yoksaa kadın mı olmak istiyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bilmem ki.. Arada ne fark var? Nasıl olsa her durumda insan olacağım. Yok, yok ben erkek olayım."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Burada ve şimdi seçebilirsin ama aşağı indiğinde artık çok geç. Şimdiden karar vermeliyiz, yoksa maazallah kimlik bunalımı yaşatırlar sana dünyada."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İyi ama birini bir tercihle karşı karşıya bırakıyorsan tercihlerden biri diğerinden daha iyi olmak zorunda değil mi? Hem neden bir cinsiyetim olmak zorunda? Sen beni insan olarak yolla, tamamen cinsiyetsiz olayım önce. Sonra ben kim istersem o olayım, olmaz mı?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Saçmalama! Olmaz, normlara aykırı bu. Yoksa insanlar sana nasıl davranacaklarını bilemezler. Hem başlangıçta bir cinsiyetin olmazsa sevişme nedenin de olmaz."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hayır, hayır, hayır… Böyle bir şeyi asla istemem. Hem hangi normlara?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Hani şu senin söylediğin; toplumun siyasi ve ahlaki normları var ya, onlara. Mutsuz olursan teknik olarak zor da olsa bazı değişiklikler yapabilirsin. Ancak bu sana çok fazla sorun çıkartır. Cinsiyet kimliği, bir kişinin kendisini kadın, erkek, her ikisi, hiçbirisi ya da başka bir şey olarak hissetmesidir. Bu his, bedensel özelliklerden değil; beyin gelişimi, kimyasal sinyaller, hormonlar, kişisel ve çevresel etkilerle oluşur. Ama bu bir bozukluk değil, yarattığım canlı biyolojisinin doğal bir sürecidir."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yani, toplumsal normlara uygun olmasam bile normal sayılacağım. O zaman cinsiyet basit bir detay olmalı."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "O kadar da basit değil. \"Bu hayatın insanlar için bir sınav olduğunu unutma.\" Neyse devam edelim. Ancak insanlar henüz norm ile doğal olanı ayırabilecek evrimi geçirmediler. Yine de ben tecrübelerime dayanarak yaşamın böyle olması gerektiğini biliyorum!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İnsanlar senin yarattığın biçimle mutsuz olabiliyorlarsa bu hal-i ahval senin yaratıcılığını şüpheye dönüştürmez mi? Bu insanlar mutsuz oldukları için sana olan inançlarını kaybetmiş olabilirler mi?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Bana inandıklarından bazen ben bile şüpheleniyorum. Üstelik başka bir sürü paralel evreni ve farklı yaşam türlerini de yaratmışken. Hem tanrılar bile deneye yanıla öğrenir. Neyse ne, sonuçta ben yaratır ve salarım, gerisine karar veremem tatlım."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "O zaman sana bırakıyorum \"tatlım\". Tanrısın sonuçta, sana güveniyorum… Bir dakika, bir dakika, atadığın cinsiyet aynı zamanda benim yeni kaderim mi olacak?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Evet tatlım. Mesela kadınsan: üç yaşına geldiğinde oyuncak bir bebek verilecek eline. Beş altı yaşına gelince bacağını açmadan oturmayı ve eteğine dikkat etmeyi öğretecekler. Bacaklarından başlayıp yüzüne kadar tüm tüylerden kurtulup bir bebek teniyle arzulanmanın utancına boğacaklar seni. Tüysüz olmayı temiz olmak sanıp bir erkekten daha fazla traş olacaksın. Sana çizdiğim o kuku utancına ve korkuna dönüşecek. Bütün çükler sana arzuyla bakacak. Yemek yapmak, ev temizlemek, doğurmak ve onlara bakmak gibi daha bir sürü şey var ama konudan uzaklaşmayalım..."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kusura bakma ama bu nasıl bir var ediş? Kadın mı köle mi anlamadım. Bir kadın olsaydım kendimi bir süs eşyası, bir libido aleti gibi hissederdim."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Şiişt! Sorgulama beni. Erkeksen: Önüne kamyonlar, yarış arabaları ve oyuncak tabanca, kılıç falan koyacaklar oynaman için. Benim yarattığım çükü beğenmeyip kesecekler. Böylece alacağın hazzın büyük kısmını kaybedip erken boşalmaya falan başlayacaksın. Berbat bir cinsel hayatın olacak ve bunun acısını kadınlardan çıkaracaksın. Dört-beş yaşlarında bütün amcalara ve teyzelere çükünü göstermen gerekecek. Dokuz-on yaşında yumruk atmayı, on dört-on beş yaşında çükünün ayrıcalıklarını öğretecekler. Küçük bir çocukken sana yüklenmiş aşırı iktidar erki nedeniyle kendini sürekli ve asla kazanamayacağın bir rekabetin içinde bulacaksın. Bütün hayatın boyunca vatanseverlik, askerlik, babalık, mevki, para ve büyük olma dürtüsü ile yaşayacak sonra da bir sefil olarak öleceksin."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben bu işten tırsmaya başladım. İnsan olmanın bu kadar zor olacağını hiç düşünmemiştim. Baksana, ne kadına huzur var ne erkeğe! Bu roller hiç mantıklı gelmedi bana ama sen yine de bir kolaylık sağlarsın yarattıklarına. Hem mutsuz olursak sana sığınabiliriz değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Yanii!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ama ama dur bir dakika, sen o sığınağa sadece sana çook inananları alıyorsun."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Onlar öyle sanıyor. Aslında kimseyi almıyorum. Ölen öldüğüyle kalıyor."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sonra da bu çook inananlar senin koruyuculuğunda bize eziyet ediyor. Bu çok saçma..!"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Şeytan canımı alsın ki onlarla hiç bir anlaşmam yok!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bunu bir de onlara anlatsan hiç fena olmayacak. Ama sana gönülden inanırsam bu, zorluklarla baş etmem için bana güç verecektir..! Hem böyle tatlı bir tanrıya da inanmak da keyifli olur."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Bana inanmaları benim var olabilmem için çok önemli. İnanmazlarsa yok olurum. O nedenle sen de inanırsan sevinirim. Ha bir de inanmazsan seni doğduğuna pişman ederim. Ama ölünce tabi."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Arada bir ziyaretime gelirsin ama değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Hayır, seni ziyaret etmeye gelmem, bunu unut!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aaa, neden gelmezsin?"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Yahu bir kere geldim onda da Meryem'le adımı çıkardılar. Neymiş, İsa benim çocuğummuş!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Berfo'cuğum karıştırdın. Sen kadınsın!"
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Ayy haklısın Baran'cığım, nasıl role girdiysem artık."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ne tatlı bir tanrısın sen ya! Ben dünyaya gidince seni unutmam merak etme."
+        },
+        {
+          "type": "line",
+          "char": "TANRI (BERFO)",
+          "text": "Şımartıyorsun beni şapşik. Hem öyle bakma bana. Benim de duygularım var."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Yaa tanrı sana yürüdü resmen."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben olsam ben de bana yürürdüm."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Şımarma hemen. Artık doğdun; şimdi devlet dairesinden \"Cinsel Kimlik Sertifikası\" almalısın."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Buna ne gerek var ki? Tanrının verdiğini devlet mi sorgulayacak?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Burada tanrının devlet olduğunu bilmiyorsun galiba şapşik şey!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sen de tanrının beni sevmesini kıskanıyorsun galiba."
+        },
+        {
+          "type": "direction",
+          "text": "(Masa, büro koltuğu ve bir sandalye sahne önünde. Masanın üzerinde bir bilgisayar.)"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Buyurun şey bey-hanım-efendi."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Afedersiniz şey bey, benim \"devlet onaylı cinsiyet kimliği\" almam gerekiyormuş. Onaylanmış bir cinsiyetim olsun da rahat edeyim bari. İnsanlar habire \"sen şöyle misin, yok böyle misin, yok sen şey misin\" gibi sıfatlar yakıştırıp duruyor bana ve onlara cevap vermekten yoruldum artık."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "\"Şey\" kimliği isteyen çok ama bu oldukça zorlu bir süreç; bunun ameliyatı, hastane masrafları, ilacı, psikoloğu… Bir sürü gideri var. Ve bunları kendi cebinden karşılamalısın. -Yeterince çalışıp para biriktirdin mi? -Kestirilmiş pasif mi yoksa her durumda aktif bir cinsiyet mi istiyorsun? -Hem sen şey olduğundan emin misin? -Bir dee, bakalım hal ve tavırların şey olmaya uygun mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aman efendim uygun mu ne demek? Benim bedenim sizin kararınız mı bu? Elbet benim isteğime uygun bir cinsiyet de vardır listenizde. Hem kestirmek kolay mı öyle? Ya ileride lazım olursa?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Yapacağın işe bağlı; yoksa kestir gitsin!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ne bileyim hani siz diyorsunuz ya bu tür eğilimler geçici oluyor falan diye. İnanın bunları düşünmeden öylesine geldim. Devlet olarak siz daha iyisini bilirsiniz diye. Ne de olsa devlet de kocaman bir şey, ıı, örgüt değil mi? Bağışlayın lütfen, belki önceden bir randevu almam gerekirdi ama inanın çok acil bir durum bu. Ruhum da aklım da dayanamıyor artık buna."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Amma uzattın kardeşim, bir sürü işimiz gücümüz var bizim. Herkes de bana soruyor kestireyim mi dursun mu diye. Kimi kukudan çük, kimi çükden kuku yapmaya çalışıyor. Başlatmayın şeyinize! Hem bu kadar kibar erkek mi olur? Şimdiden erkeklik belgen riske girdi zaten. Unutma, bir kere kestirince ya da ittirince geri dönüşü yok bunun!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben sadece nazik olmaya çalışıyordum. Nezaketin cinsiyeti mi olurmuş? Hem siz bana sormadan ne olduğuma nasıl karar veriyorsunuz?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Bakacağız, erkek mi kadın mı, cis mi cins misin? Adın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Can ama ben Baran olsun istiyorum."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Senin ne istediğini değil kimliğindekini soruyorum!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Can, efendim. Oraya onu yazın ama siz bana \"Baran\" derseniz çok sevinirim."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Demem! Kaç kardeşsiniz?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İki."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Erkek kız?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Erkek… Kız… Eee şey nasıl desem?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Yok artık, yazık sizin ananıza babanıza! Neler çekiyorlar sizin gibiler yüzünden. Neyse ya bana ne. En sevdiğin renk?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kırmızı olsun."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Kırmızı. Hmm… Şiddet eğilimi, biraz erkeksi. Ama kadınlar da kırmızı sever, hay allah! Pekii kan kırmızısı mı gül kırmızısı mı?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aman efendim kan kırmızısı sevilir mi hiç? Gül olsun. Hem hangi rengi sevdiğimin cinsel kimliğimle ne ilgisi var? Diyelim gece ve renk yok; ne olacak?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Sen renklerin ideolojik olduklarını bilmiyorsun galiba. Sen, hangi ideolojinin rengisin?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Şey, ehm, ben tüm renklerin bir spektrumla oluştuğunu aslında renk diye bir şeyin olmadığını biliyorum. Bunlar insan gözünün evrimsel bir sonucudur. Bu nedenle renkler sadece renktir."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Amma uzattın ha! Köpekleri karıştırma şimdi, onlar hayvan! Siz de nedense onlara pek düşkünsünüz. Sizin gibilerin şu hayvan sevgisi yok mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Onlar da bizim gibi sevilmiyorlar, belki de ondandır. Sonuçta hepimiz hayvanız."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Sensin hayvan, bizi karıştırma! Sorularıma cevap ver sen."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Üff tamam tamam, kızmayın hemen."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Pekii, ülkede bir şeriat devleti kurulsa ne yaparsın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ay napıcam? Hemen ülkeden kaçarım tabi."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Hmm! Ya diktatörlük?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Savaş çıksa?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Askere alsalar?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Siyasi bir hüküm giysen?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Seni evlendirmek isterlerse?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ayy bayılacağım şimdi. Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Sen de her durumda kaçıyorsun, böyle olacaksa devlet seni ne yapsın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bunlara engel olmayacaksa ben o devleti ne yapayım?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Anlaşıldı! İyice anarşist çıktın sen. Söyle bakalım şu anda son şansın. Erkek olmaya razı mısın yoksaa kadın mı olmak istiyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bu isteğe mi bağlı? Tanrıcığım da aynen böyle demişti; ne tuhaf. Seçeneklerim neler?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Gay, Lezbiyen, Hetero, Aseksüel, Biseksüel, Transseksüel, Panseksüel, Binary, Non-Binary, Cis, İbne, Kahpe… Ve daha neler neler. Uhuuu!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bu kadar çok cinsiyet mi varmış? Neyse efendim, arkaik cis bir erkek olmayayım da hepsine razıyım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Ben verileri toplarım, gerisine DNA yargıcı karar verecek."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Nasıl yani?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Dann diye. Doğanın, tanrının, toplumun size bahşettiği kutsal yaradılışı ve huzuru bozuyorsunuz. Neden kabullenmiyorsun? Huzuru mu bozmaya çalışıyorsunuz anlamıyorum ki!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Huzur var da biz mi bozuyoruz beyefendi? Biz barışığız kendimizle, kavgalı olan sizsiniz. Doğa homoseksüel penguenler, biseksüel bonobolar ve cinsiyetsiz balıklar, çift cinsiyetli bitkilerle dolu. Farklı hissedene \"arıza\" demek kolayınıza geliyor. Kendinizi \"norm\" ilan ettiniz, buna uymayana \"bozuk\" diyorsunuz. Sizsiniz bozuk! Öteki olan da sizsiniz!"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Kes! Geç otur şurda bekle. Az sonra gelir sonuçlar. Anlarız ne olduğunu."
+        },
+        {
+          "type": "direction",
+          "text": "(Sahne loşlaşır, kısa bir bekleme müziğinin ardından yeniden aydınlanır.)"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Eveet! Kromozomlarından ve ifadelerinden de anlaşıldığına göre, Sen XY yani erkeksin. Bu hoşuna gitmedi biliyorum. Ancak, sen temiz bir çocuğa benziyorsun; küçük bir hizmet karşılığında sana bir tüyo vereyim."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Nasıl bir tüyo; ne tür bir hizmet..?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Test sonuçlarına göre aslında \"normal\" sayılırsın. İstersen karşı binanın altında bizim amca oğlunun bir gender shopu var; oradan dilediğini alıp fişinle gelirsin, sana yardımcı olurum. Sonra belki bir yerlere gider; biraz vakit geçirir, eğleniriz. Artık bu yolun yolcusu olduğun için masrafların çok olacak; böylece bir kısmını karşılamış olursun. Hem bakarız memnun kalırsam sana başka müşteriler de ayarlarım."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ohoo! Şu organizasyona bak! Yazıklar olsun! Devletin vatandaştan beklediği hizmete bak… Demek amcaoğlu ha!"
+        },
+        {
+          "type": "direction",
+          "text": "(Ekranda \"404 Gender Shop\" altında \"he she me\" yazar. Satıcı eril bir erkek görünümündedir, üzerine Pride renklerinde bir t-shirt giymektedir.)"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Buyursunlar efem, ne arzulamıştınız?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Beni amcanızın oğlu yolladı."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Evet… Test sonuçlarınızı görebilir miyim?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Şey sonuçlar pek istediğim gibi çıkmadı, o nedenle işinize yaramaz."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Ha anladım. Sorun değil hallederiz. Ne vereyim size?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ne verebilirsiniz?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bakalım listeye neler varmış? XX, XY, Trans, Gay, Non-binary, Lezbiyen ve diğer ara ürünler…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aa orda dur; XY'de yani \"erkek\" kimliğinde indirim var bugün galiba?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Alana ayrıca uyum bonusları da veriyoruz. Sarhoş olmak, agresif tepkiler vermek, kavga çıkarmak, ee genç kızları ayartmak, kadınları manipüle yöntemleri, hayvan ve eşyalara yakınlaşma teknikleri gibi özel donanımlar beleş."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ayy bu ne böyle? Erkek olmak böyle bir şey mi? Ben, bonusları almasam olur mu? Onlar sizin gibi doğuştan erkek olanlara daha çok yakışır. Sonradan olma erkeklerde…"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Onlardan bende bol var tatlım, ne de olsa dükkan benim. Ayrıca onlar olmadan erkeklik onayı alamazsın devletten. Yumuşaklardan pek hoşnut olmuyorlar. Zaten devlet sizi ahlakın ve kamu düzeninin bozucusu olarak görüyor ama napalım, demokrasi işte!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Çünkü insanlar, cehaletle huzur arasında muhteşem bir bağ kurdular değil mi? Kişisel ve kimseye zararı olmayan bir seçim ahlakı bozuyorsa sizin narin yerlerinizde bir sorun var demektir."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Ben devleti de ahlakı da eleştirmem, nimetlerinden yararlanırım. Bak şurda ne güzel yolumu bulmuşum, ne diye tartışayım? Bilirsin, geçim derdi işte! Şimdi, ne istiyorsun söyle, ha bir de umarım yeterince paran vardır. Kimlik ve cinsiyet aidiyeti ucuz bir şey değildir."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ama bu benim için hayati bir sağlık sorunu. Neden para ödemeliyim? Sağlık sigortam var, onlar ödesin. Hem ben de bir vatandaşım, neden devlet bana yardım etmiyor?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bu bir hastalık değil ki ödesinler. Sizinki can sıkıntısı. Hem sen devleti ne sanıyorsun? Devlet bir hayır kurumu mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Haklısınız! Devlet dediğin siyaset destekli anonim bir şirkettir. Önce sorun ve suç yaratır, sonra da hukuk! Çünkü adalet de satılıktır, sağlık da. Ameliyat, evrak işleri, mahkeme ve daha bir sürü şey. Paran varsa öde ve al, yoksa bul ve gel! Ama kimse bana iş vermiyor ki! Nereye gitsem kapılar suratıma kapanıyor. Nasıl para kazanacağım ben?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Sen de senin gibilerin yaptığı işi yap!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Nasıl yani? Ne yapıyorlar?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Benim yaptığımı, yani satıyorlar."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Benim satacak neyim var?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Her erkeğin ve kadının cırt diye alıp iyi paralar ödeyeceği sağlam bir sermayen var aslında."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hayır! Elbette bunu yapmayacağım. Ben bir fahişe değil, ruhumun huzur bulacağı herhangi biri olmak istiyorum."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Sanki biz satmıyoruz ruhumuzu! Kaç kişi yaptığı işten memnun ki? Hem dert etme. Önce herkes biraz zorlanır. Alışınca güle oynaya yapacaksın nasıl olsa."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Başka bir yol mutlaka olmalı. Var olabilmek için kimsenin kapatması ya da zevk kölesi olmayacağım! Ben de herkes gibi sıradan ve onuruma dokunmayacak bir iş yapabilme hakkına sahibim."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Hahaha! Sen öyle san! Hibritsin oğlum sen. Hepimiz gibi. Biraz ondan biraz bundan var sende. Ne güzel işte, hem alırken zevk hem verirken. Bak tatlım, eğer zengin değilsen ya da düzgün bir işin yoksa, ailen ve çevren sana destek olmuyorsa başka bir yolun yok."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "O nasıl bir hitap şekli öyle? Normunuz dışında biriyle seviştim diye ibne mi olmam gerekiyor. Bu nasıl bir zorbalık?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bak güzelim, ben senin gibilerle her gün karşılaşıyorum. Amacım sana yardımcı olmak. Kötü bir niyetim yok. İstersen ödemelerin karşılığında alışman için sana destek olurum."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Başka bir yol olmalı..."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Devlet Baba",
+      "characters": [
+        "DEVLET",
+        "BARAN",
+        "SATICI"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Masa, büro koltuğu ve bir sandalye sahne önünde. Masanın üzerinde bir bilgisayar.)"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Buyurun şey bey-hanım-efendi."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Afedersiniz şey bey, benim devlet onaylı cinsiyet kimliği almam gerekiyormuş. Onaylanmış bir cinsiyetim olsun da rahat edeyim bari. İnsanlar habire sen şöyle misin, yok böyle misin gibi sıfatlar yakıştırıp duruyor bana ve onlara cevap vermekten yoruldum artık."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Kimlik isteyen çok ama bu oldukça zorlu bir süreç; bunun ameliyatı, hastane masrafları, ilacı, psikoloğu… Bir sürü gideri var. Ve bunları kendi cebinden karşılamalısın. Yeterince çalışıp para biriktirdin mi? Hem sen şey olduğundan emin misin? Bir dee, bakalım hal ve tavırların şey olmaya uygun mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aman efendim uygun mu ne demek? Benim bedenim sizin kararınız mı bu? Elbet benim isteğime uygun bir cinsiyet de vardır listenizde. Hem kestirmek kolay mı öyle? Ya ileride lazım olursa?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Yapacağın işe bağlı; yoksa kestir gitsin!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ne bileyim hani siz diyorsunuz ya bu tür eğilimler geçici oluyor falan diye. İnanın bunları düşünmeden öylesine geldim. Devlet olarak siz daha iyisini bilirsiniz diye. Ne de olsa devlet de kocaman bir örgüt değil mi? Bağışlayın lütfen, belki önceden bir randevu almam gerekirdi ama inanın çok acil bir durum bu. Ruhum da aklım da dayanamıyor artık buna."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Amma uzattın kardeşim, bir sürü işimiz gücümüz var bizim. Herkes de bana soruyor kestireyim mi dursun mu diye. Hem bu kadar kibar erkek mi olur? Şimdiden erkeklik belgen riske girdi zaten. Unutma, bir kere kestirince geri dönüşü yok bunun!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben sadece nazik olmaya çalışıyordum. Nezaketin cinsiyeti mi olurmuş? Hem siz bana sormadan ne olduğuma nasıl karar veriyorsunuz?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Bakacağız, erkek mi kadın mı, cis mi cins misin? Adın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Can ama ben Baran olsun istiyorum."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Senin ne istediğini değil kimliğindekini soruyorum!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Can, efendim. Oraya onu yazın ama siz bana Baran derseniz çok sevinirim."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Demem! Kaç kardeşsiniz?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "İki."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Erkek kız?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Erkek… Kız… Eee şey nasıl desem?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Yok artık, yazık sizin ananıza babanıza! Neyse ya bana ne. En sevdiğin renk?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kırmızı olsun."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Kırmızı. Hmm… Pekii kan kırmızısı mı gül kırmızısı mı?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aman efendim kan kırmızısı sevilir mi hiç? Gül olsun. Hem hangi rengi sevdiğimin cinsel kimliğimle ne ilgisi var?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Sen renklerin ideolojik olduklarını bilmiyorsun galiba. Sen, hangi ideolojinin rengisin?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben tüm renklerin bir spektrumla oluştuğunu aslında renk diye bir şeyin olmadığını biliyorum. Bunlar insan gözünün evrimsel bir sonucudur. Bu nedenle renkler sadece renktir."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Amma uzattın ha! Köpekleri karıştırma şimdi, onlar hayvan! Sizin gibilerin şu hayvan sevgisi yok mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Onlar da bizim gibi sevilmiyorlar, belki de ondandır. Sonuçta hepimiz hayvanız."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Sensin hayvan, bizi karıştırma! Sorularıma cevap ver sen."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Üff tamam tamam, kızmayın hemen."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Pekii, ülkede bir şeriat devleti kurulsa ne yaparsın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ay napıcam? Hemen ülkeden kaçarım tabi."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Hmm! Ya diktatörlük?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Savaş çıksa?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Askere alsalar?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Siyasi bir hüküm giysen?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Seni evlendirmek isterlerse?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ayy bayılacağım şimdi. Kaçarım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Sen de her durumda kaçıyorsun, böyle olacaksa devlet seni ne yapsın?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bunlara engel olmayacaksa ben o devleti ne yapayım?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Anlaşıldı! İyice anarşist çıktın sen. Söyle bakalım şu anda son şansın. Erkek olmaya razı mısın yoksaa kadın mı olmak istiyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bu isteğe mi bağlı? Tanrıcığım da aynen böyle demişti; ne tuhaf. Seçeneklerim neler?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Gay, Lezbiyen, Hetero, Aseksüel, Biseksüel, Transseksüel, Panseksüel, Binary, Non-Binary, Cis, İbne, Kahpe… Ve daha neler neler. Uhuuu!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bu kadar çok cinsiyet mi varmış? Neyse efendim, arkaik cis bir erkek olmayayım da hepsine razıyım."
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Ben verileri toplarım, gerisine DNA yargıcı karar verecek."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Nasıl yani?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Doğanın, tanrının, toplumun size bahşettiği kutsal yaradılışı ve huzuru bozuyorsunuz. Neden kabullenmiyorsun? Huzuru mu bozmaya çalışıyorsunuz anlamıyorum ki!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Huzur var da biz mi bozuyoruz beyefendi? Biz barışığız kendimizle, kavgalı olan sizsiniz. Doğa homoseksüel penguenler, biseksüel bonobolar ve cinsiyetsiz balıklar, çift cinsiyetli bitkilerle dolu. Farklı hissedene arıza demek kolayınıza geliyor. Kendinizi norm ilan ettiniz, buna uymayana bozuk diyorsunuz. Sizsiniz bozuk! Öteki olan da sizsiniz!"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Kes! Geç otur şurda bekle. Az sonra gelir sonuçlar. Anlarız ne olduğunu."
+        },
+        {
+          "type": "direction",
+          "text": "(Sahne loşlaşır, kısa bir bekleme müziğinin ardından yeniden aydınlanır.)"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Eveet! Kromozomlarından ve ifadelerinden de anlaşıldığına göre, Sen XY yani erkeksin. Bu hoşuna gitmedi biliyorum. Ancak, sen temiz bir çocuğa benziyorsun; küçük bir hizmet karşılığında sana bir tüyo vereyim."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Nasıl bir tüyo; ne tür bir hizmet..?"
+        },
+        {
+          "type": "line",
+          "char": "DEVLET",
+          "text": "Test sonuçlarına göre aslında normal sayılırsın. İstersen karşı binanın altında bizim amca oğlunun bir gender shopu var; oradan dilediğini alıp fişinle gelirsin, sana yardımcı olurum. Sonra belki bir yerlere gider; biraz vakit geçirir, eğleniriz. Hem bakarız memnun kalırsam sana başka müşteriler de ayarlarım."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ohoo! Şu organizasyona bak! Yazıklar olsun! Devletin vatandaştan beklediği hizmete bak… Demek amcaoğlu ha!"
+        },
+        {
+          "type": "direction",
+          "text": "(Ekranda '404 Gender Shop' altında 'he she me' yazar. Satıcı eril bir erkek görünümündedir, üzerine Pride renklerinde bir t-shirt giymektedir.)"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Buyursunlar efem, ne arzulamıştınız?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Beni amcanızın oğlu yolladı."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Evet… Test sonuçlarınızı görebilir miyim?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Şey sonuçlar pek istediğim gibi çıkmadı, o nedenle işinize yaramaz."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Ha anladım. Sorun değil hallederiz. Ne vereyim size?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ne verebilirsiniz?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bakalım listeye neler varmış? XX, XY, Trans, Gay, Non-binary, Lezbiyen ve diğer ara ürünler…"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Aa orda dur; XY'de yani erkek kimliğinde indirim var bugün galiba?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Alana ayrıca uyum bonusları da veriyoruz. Sarhoş olmak, agresif tepkiler vermek, kavga çıkarmak, genç kızları ayartmak, kadınları manipüle yöntemleri gibi özel donanımlar beleş."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ayy bu ne böyle? Erkek olmak böyle bir şey mi? Ben bonusları almasam olur mu? Onlar sizin gibi doğuştan erkek olanlara daha çok yakışır. Sonradan olma erkeklerde…"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Onlardan bende bol var tatlım, ne de olsa dükkan benim. Ayrıca onlar olmadan erkeklik onayı alamazsın devletten. Yumuşaklardan pek hoşnut olmuyorlar. Zaten devlet sizi ahlakın ve kamu düzeninin bozucusu olarak görüyor ama napalım, demokrasi işte!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Çünkü insanlar, cehaletle huzur arasında muhteşem bir bağ kurdular değil mi? Kişisel ve kimseye zararı olmayan bir seçim ahlakı bozuyorsa sizin narin yerlerinizde bir sorun var demektir."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Ben devleti de ahlakı da eleştirmem, nimetlerinden yararlanırım. Şimdi, ne istiyorsun söyle, ha bir de umarım yeterince paran vardır. Kimlik ve cinsiyet aidiyeti ucuz bir şey değildir."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ama bu benim için hayati bir sağlık sorunu. Neden para ödemeliyim? Sağlık sigortam var, onlar ödesin. Hem ben de bir vatandaşım, neden devlet bana yardım etmiyor?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bu bir hastalık değil ki ödesinler. Sizinki can sıkıntısı. Hem sen devleti ne sanıyorsun? Devlet bir hayır kurumu mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Haklısınız! Devlet dediğin siyaset destekli anonim bir şirkettir. Önce sorun ve suç yaratır, sonra da hukuk! Çünkü adalet de satılıktır, sağlık da. Paran varsa öde ve al, yoksa bul ve gel! Ama kimse bana iş vermiyor ki! Nereye gitsem kapılar suratıma kapanıyor. Nasıl para kazanacağım ben?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Sen de senin gibilerin yaptığı işi yap!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Nasıl yani? Ne yapıyorlar?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Benim yaptığımı, yani satıyorlar."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Benim satacak neyim var?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Her erkeğin ve kadının cırt diye alıp iyi paralar ödeyeceği sağlam bir sermayen var aslında."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Hayır! Elbette bunu yapmayacağım. Ben bir fahişe değil, ruhumun huzur bulacağı herhangi biri olmak istiyorum."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Sanki biz satmıyoruz ruhumuzu! Kaç kişi yaptığı işten memnun ki? Hem dert etme. Önce herkes biraz zorlanır. Alışınca güle oynaya yapacaksın nasıl olsa."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Başka bir yol mutlaka olmalı. Var olabilmek için kimsenin kapatması ya da zevk kölesi olmayacağım! Ben de herkes gibi sıradan ve onuruma dokunmayacak bir iş yapabilme hakkına sahibim."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Hahaha! Sen öyle san! Hibritsin oğlum sen. Hepimiz gibi. Bak tatlım, eğer zengin değilsen ya da düzgün bir işin yoksa, ailen ve çevren sana destek olmuyorsa başka bir yolun yok."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "O nasıl bir hitap şekli öyle? Normunuz dışında biriyle seviştim diye ibne mi olmam gerekiyor. Bu nasıl bir zorbalık?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bak güzelim, ben senin gibilerle her gün karşılaşıyorum. Amacım sana yardımcı olmak. Kötü bir niyetim yok."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Başka bir yol olmalı..."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Nefs-i Müdafaa",
+      "characters": [
+        "BERFO",
+        "MÜŞTERİ"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Loş bir otel odası, dağınık ve kirli bir yatak. Berfo, zoraki/iğreti bir erkek makyajı ve erkek kıyafeti ile gelir.)"
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Çıkıntına bakılırsa epey okkalı bir malafat taktırmışsın. Sizin gibilere bayılıyorum. Hem erkek hem kadınsınız. Yani emmeye de gömmeye de gayet müsaitsiniz? Bir de bize bak, hep tek taraflı idare ediyoruz. Şanslı köpekler sizi!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Sen de o şanslılardan biri olabilirsin istersen yiğidim. Ha, ne dersin? Bendeki mal sende de fazlasıyla var."
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Deli deli konuşma lan. Ben erkeğim; benim bir ailem, namusum, şerefim var. Gerçi bunu yapmamız günah mı sevap mı bilmiyorum ama günahsa da senin boynuna. Benimki de nefs meselesi işte. Hem seni becerirken aynı zamanda intikam da alıyorum."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Neyin intikamını?"
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Başkalarına yapamadıklarımın ve bana yapılanların intikamını. Mesela patronum, karım, babam, geçim derdim ve daha bir sürü şey... Onlara yapamadıklarımı sana yapıp rahatlıyorum. Yani seninle birlikte olmamın sevişmeyle, hazla bir ilgisi yok. Bu yüzden seni bir it gibi, bir hayvan gibi kaba ve vahşice sik…"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Zorba ve aşağılıksın sen! Bana bunları itiraf ettiğin için sana sevgi gösterebileceğimi mi sanıyorsun? İtirafınla ruhumu yumuşatıp, beni intikam için sikerken sana şefkat göstermemi nasıl beklersin benden? Sen ne yap biliyor musun? Sen git önce kendi götünü siktir! O götün kuru kuru, ateşler içinde yanarken, seni sikene nasıl şefkat gösterilir bi düşün; sonra gel benden şefkat bekle. Aklına krem falan da gelmesin; krem sikenin işine yarar, sikilenin değil!"
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Sana bunu neden yapıyorum bilmek ister misin? Çünkü yapabiliyorum. Her şey bana bunu yapma izni veriyor çünkü. Çünkü ben sistemin ta kendisiyim! Her şey benim sikimin keyfine göre düzenlendi."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Hassiktir ordan bok! Sistemin kendisiymiş… Sen olsan olsan bu sistemin bir celladısın. Ve bu güç seni iktidar sahibi değil, onun zavallı bir kölesi yapıyor sadece."
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Köle olan sensin, ben devletin ve toplumun saygın, \"normal\" bir vatandaşım. Senle ben bir miyiz?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Hah tam senin gibilere yakışan bir tavır işte; önce küfür et sonra becer! Zaten senin gibilerin nefsi doysun, gazı alınsın diye bizim gibilerden bolca yaratıyorsunuz."
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Hala mı şikayet? Kaç senedir aynı terane, alışamadın mı halen ya?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Yahu buna nasıl alışılır? Her seferinde ruhum ve insanlığım biraz daha ölüyor. Sonuçta senin gibiler olmasa ben bu işi yapmak zorunda kalacak mıydım? Önce aç ve çaresiz bırakıp becerin, sonra da suçlayın yine becerin. Oh ne ala… Bıktım, yeter!"
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Yeter ulan, kes artık! Hep aynı terane. Azıcık insanlık gösterdik diye kusuyorsunuz hemen hikayenizi. Benim derdim bana yeter. Allah belanı vermiş zaten bir de benden bulma. Soyun hadi!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Siz hem allahımız hem de şeytanımız oldunuz bizim. Al neyin intikamını alacaksan, ver paramı, sonra sen siktir ol git."
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Yook o kadar kolay olmayacak bu sefer. Çok azdırdın beni. Aklıma bir sürü kötü şeyler getirdin. Sadece seni sikmek yetmeyecek bana. Artık fişin de olduğuna göre, bu sefer sen de beni becereceksin. Ama birine anlatırsan var ya keserim o narin boğazını!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Parasıyla değil mi; indir lan donunu, orospu çocuğu seni."
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Sen kime küfür ediyorsun amına koyduğumun çocuğu!! Gel lan buraya!"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Bırak beni bıraakk! Alçak, şerefsiz, ırz düşmanıı… Hayır, yapma… Ne olur, bırak. Dur, canımı acıtıyorsun! Çek lütfen elini ordan…"
+        },
+        {
+          "type": "line",
+          "char": "MÜŞTERİ",
+          "text": "Direnme kızım boşuna. Seni şimdi bıraksam da yarın yine arayacaksın beni sokaklarda. Çaresizlik her türlü inançtan ve onurdan güçlüdür! Çöpsünüz oğlum siz, çöp! Kusmuksunuz! Boksunuz!"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Mülk Adaletin Temelidir",
+      "characters": [
+        "POLİS",
+        "BERFO"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Karakoldan içeri girer, duvarda \"Mülk Adaletin Temelidir\" yazar.)"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Yardım edin ne olur, kaçmadan yakalayın, şu anda eve doğru gidiyor."
+        },
+        {
+          "type": "line",
+          "char": "POLİS",
+          "text": "Kim gidiyor ne oldu?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Şu nüfus müdürü olacak dallama. Az önce bana müşteri olarak gelmişti. İstediğini yapmayınca da tekme tokat dövdü, boğazımı sıktı, baksanıza halime. Ölecektim az kalsın!"
+        },
+        {
+          "type": "line",
+          "char": "POLİS",
+          "text": "Müşteri mi? Hangi sektörde çalışıyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Ne sektörü, bilmiyor musun ne iş yaptığımı abi? Neden sanki beni tanımıyormuş gibi konuşuyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "POLİS",
+          "text": "Ne işi lan? Fahişesin işte. Duyan da gerçekten işçi emekçi sanacak. Sanki bi bok yapıyorsun da! Hem neden şikayet ediyorsun ki hamama giren terler. Ne bekliyorsun yani sana çiçek mi vereceklerdi? Hem geçenki inadın yüzünden beni de yarı yolda bıraktın zaten. Hiç uğraşamam senle şimdi. Siktir git, belanı bir de benden bulma."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Sen de o küçük uykucu bamyanla bu kadar iddialı olmasaydın polis efendi. Karına kalkmayan çükünün iktidarda değil de hep muhalefette kalması benim suçum mu? Afedersin polis abi. Öyle söylemek istemedim. Ama önce ne olur acele et de allah aşkına yakala şu herifi."
+        },
+        {
+          "type": "line",
+          "char": "POLİS",
+          "text": "Kes lan! Sen kaldıramadıysan ben ne yapayım? Bir de allah allah deyip durma. Allah seni bu hale getirmiş sen yine ondan medet umuyorsun. Ne yapayım sana? Ayet mi indireyim, dua mı okuyayım? Asıl sen dua et de adam gelip senden şikayetçi olmasın. Yoksa o değil sen boylarsın kodesi. Haydi al şimdi voltanı."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Peki beni kim koruyacak? Kime gideceğim ben şimdi?"
+        },
+        {
+          "type": "line",
+          "char": "POLİS",
+          "text": "Bu yolu kendin seçtin, polis senin götünün bekçisi mi? Devletin sizin gibilerle uğraşmaktan daha mühim işleri var."
+        },
+        {
+          "type": "line",
+          "char": "BERFO",
+          "text": "Devlet de tanrı da aynı iktidarın temsilcisi. Biri yukarıda, biri aşağıda! Sanki ortak çalışıyorlar. Tüm günahkarlar bu gücün altında toplanmış bizi ateşe atarak cennete gitmeye çalışıyor. Tanrım, sen onları affetme ne olur!"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Cinsiyet İade",
+      "characters": [
+        "BARAN",
+        "SATICI"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Cinsiyet değiştirme mağazası.)"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Geçen ay sizden aldığım cinsel kimliği iade etmek istiyorum."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "İade sebebin, şikayetin nedir?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Vücuduma uymadı; benliğim, ruhum, bedenim, ailem, çevrem, devlet ve bütün insanlar ötekileştirip reddediyor beni. Bunlar yetmez mi?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Çok çabuk pes ettin. Altı-yedi ayda alışmak genelde mümkün olmuyor. Aslanlar gibi kükrüyordun alırken, ne oldu ha!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Gelmeyin üstüme, zaten iyice darlandım."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Tamam tamam. Kullanım hatasıdır belki. Nasıl kullandın bakayım onu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Kullanma kılavuzunda yazan normlara uygun bir şekilde elbette. Bence bu bir üretim hatası. Ambalajım gayet iyi; ancak içeriği tam yüklenmemiş ya da çağa uygun bir güncelleme gerekiyor sanırım."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Cinsiyet paketinin içinde 'toplumsal beklentilere uygunluk ve kullanım anında uyulması zorunlu olanlar\" tarifi var ona dikkat etmemiş olabilir misin?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Açtım ve dikkatle okudum. İçinden korku, günah, yasak, tabu, aile, ahiret gibi hiç ihtiyacım olmayan şeyler çıktı. Ben zaten bunlardan kaçıyorum, yapamam! Lütfen iademi kabul edin. Zaten çok az kullandım."
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bakarız. Fişin daha duruyor mu?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Satarken fiş mi verdiniz?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Onu demiyorum şekerim. Hmm… Fişin duruyor daha, kestirmemişsin. Yine de geri almak için çok geç, ancak sana bir \"uyumsuzluk belgesi\" verebilirim. Bu sana biraz daha \"hoşgörü\" sağlar. İnsanlar sana acır ve biraz rahat bırakır."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ben ne yapacağım bu belgeyle? Ben ayrıcalık ya da acınma istemiyorum ki!"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Bak! Bu tür ürünleri geri alamıyorum. Sonuçta kullanılmış ve artık kişiye özel hale geliyor. Eski haline dönebilmek için tüm varoluşundan vazgeçmek zorundasın ve bunun mümkün olmadığını sen benden daha iyi biliyorsun. Sorumluluk sana ait. Halen istiyor musun?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yardım etmek değil ki bu. Beni daha da zor bir duruma sokuyor. Ben öteki değilim, insanım! Bundan nasıl vaz geçeyim?"
+        },
+        {
+          "type": "line",
+          "char": "SATICI",
+          "text": "Sana kaç kez seçme şansı verildi. Akıllı olsaydın."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Sana verildi mi peki? Neden ben bir şey seçmek zorundayken sen değilsin?"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Din ve Toplum",
+      "characters": [
+        "BARAN",
+        "DİNDAR"
+      ],
+      "lines": [
+        {
+          "type": "direction",
+          "text": "(Aynı masanın etrafında konuşurlar. DİNDAR herhangi bir dinin temsilcisi değildir.)"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bakın, benim de bir duam var ama sizin ettiğiniz duaların hiç birinde yokum. Yine de büyük günahlar listesinde ilk sıradayım. Oysa cennetin tüm hikayeleri bizden çalınan hayatı anlatıyor. Biz bu dünyada size vaat edilen cenneti sunmak zorundayken; siz bize vaat edilmemiş cehennemin azabını yaşatıyorsunuz."
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Tanrı biz insanları sapkınlıkları sınamak için yarattı ve bunu idrak edip uzak durmamız için akıl ve fırsat verdi. Biz iman edenler bunu görüyor ve tanrıya biat ediyoruz. Siz ne yaptınız? Bunu fırsat bilip sapkınlıklarınızı masumiyete, dünya nimetleri için fırsata dönüştürdünüz."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Ama bu fırsatlardan hep siz yararlandınız. Zarar gören sadece biz masumlarız. Her şeye gücü yeten tanrı… Ah nasıl bir çelişki! Bu tanrının değil olsa olsa siz softaların çelişkisidir. Tanrı sizin yüzünüzden gücünü yitiriyor farkındasınız değil mi?"
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Tanrı Adem'i ve onu mutlu etmek için Havva'yı bir can sıkıntısıyla yaratmadı. Dünya, onlar yaratılmadan önce zaten cennetti. Ve insanlar, cehennem nedir bilmedikleri için tüm güzellikleri sömürmeye başladı. Aslında cehennemi siz yarattınız ve bunun için tanrıyı suçluyorsunuz. Hayır! O sizin yarattığınız bu kaosla sizi cezalandırıyor sadece. Belki de tanrının en büyük yanılgısı buydu."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Bu kadar güçlü ve yetkin bir tanrı neden buna engel olmuyor? Her şeye muktedirken tanrı şeytanı neden öldürmüyor? Yoksa öldürdü de siz bunu bizim bilmemizi istemiyor musunuz? Tanrı hiç de sizin uydurduğunuz gibi kötü değil. Bu nedenle beni kandırmaya çalışma. Senin anlattığın sana lazım olan tanrı. Sizin vicdanınız bizim de size olan inancımız öldü."
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Neden başınız sıkışıp bir şeyler ters gittiğinde tanrıya kızıyorsunuz?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Çamaşır makinen bozuk çıkınca makineye mi kızarsın imalatçıya mı? Mesele tanrı değil; dinleriniz, inançlarınız tek taraflı ve hepsi de erkeklerin tarafında. Bize adaletsizliği, boyun eğmeyi, sefalete ve azaba katlanmayı, kadını, çocukları ve hayvanları hiçe saymayı öğretiyor. İlahi kararı beklemeden bu dünyada ceza ve ödül dağıtıyorsunuz. Her gün tecavüze ve haksızlığa uğrayıp her gün korku içinde yaşıyoruz. Ne bizim, ne çocukların, ne hayvanların, ne de doğanın korunacağı bir yer kaldı. Ama inanç başka. Çünkü o benim vicdanımda ve aklımda olan bir şey."
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Tanrının planını sen anlayamazsın. Bu alimler için bile çok karmaşık bir konu. Haddini bil!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Onun adına konuşma! Sen nasıl anladın peki? Binlerce yıl önce edilmiş bir vaade inananlar yüzünden on binlerce çocuk öldürüldü ve halen de öldürülmekte. İnsanlar ve doğa acı içinde kıvranıyor. Her yerde sefalet, yoksulluk ve zulüm varken sen bunlara nasıl susuyorsun?"
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Dedim ya sen anlayamazsın bunu!"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Senden ve sana inananlardan hiçbir beklentim yok. Rahat bırakın yeter. Ancak yine de bu kötülüklerin bitmesi için birine yakarmak zorundayım. Kendi kendime dua edecek halim yok ya."
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Dua ediyormuş, senin duanı ne yapsın tanrı?"
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Buna da mı sen karar veriyorsun? Sinekle örümceğin duasına benziyor halim. Yemeği için tanrıya dua eden örümcekle, yakalandığı ağdan kurtulmak için dua eden sinek arasında tanrı hangi duayı kabul ediyor?"
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Her zaman bir bildiği vardır onun."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Lut kavmini helak eden ile onları yaratan tanrı aynı değil mi? Bunca yıldır adaleti sağlayamamış bir tanrıya nasıl inanayım? Siz kendi suretinize ve ahlakınıza benzeyen bir tanrı yarattınız. Ama o size benzemiyor. Bu nedenle biz kendimizi sürekli günahkar ve suçlu sandık. Günahkar isek bu sizin de günahınız. Bizi yanmakla tehdit ediyorsunuz öyle mi? Ateşten daha yakıcı bir ızdırap yok mu sanıyorsunuz?"
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Yine de cehennem ateşinde yanmaktan kurtulamayacaksınız."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Demek öyle! o zaman sen de benimle aynı ateşte yanacaksın. Beni karakoldan çıkarırken yaptığın teklif ve otelde verdiğin bahşiş ne olacak? \"Hedaye\" demiştin, hatırladın mı?"
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Beni sen günaha soktun deyyus! Ben de nefsime yenildim."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Yine mi nefs? Ya siz ne aciz yaratıklarsınız. Hep bu nefsinize yeniliyorsunuz."
+        },
+        {
+          "type": "line",
+          "char": "DİNDAR",
+          "text": "Dedim ya bu hepimiz için bir sınav. Üç beş ahlaksız yüzünden tüm toplumu suçlayamazsın ."
+        },
+        {
+          "type": "line",
+          "char": "BARAN",
+          "text": "Üç beş mi? Ülkemizde üç milyon kişinin bu işle hayatını kazanmak zorunda olduğunu biliyor muydun? Ha, evli olanları saymıyorum. Onlar yasal çünkü. Bunca insan bu işi yaptığı için suçlu iken, bunu talep edenler suçlu değil mi? Yoksa asıl günahkar siz olduğunuz için mi bu dünyada da kendinize cennet yaratmaya çalışıyorsunuz? Kurslardaki çocuklar, kendi öz evlatlarınız, karınız, komşunuz, ekranlardaki kızlar ve oğlanlar, elektrik direkleri, su damacanaları, kardeşleriniz ve dahi keçileriniz, sokak köpekleri, kediler… Hepsi sizi günaha sokmak için yaratıldı demek. Dünyanın sonunu getiren bu kötülüğün ve ahlaki çöküntünün kaynağı sizin günahkar, ölümcül ve eril ahlakınız! Yazık size! Beni yaptığım işten dolayı kınıyorsun öyle mi? Peki kim bizim müşterilerimiz? Kocanız, oğlunuz, babanız, muhtarınız, komutanınız, bakanlarınız, patronlarınız… Toptan söyleyeyim en iyisi. SİZ! AYNADAKİ SİZ'siniz!"
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+const PLAY_DATA = JSON.parse(document.getElementById('play-data').textContent);
+
+// ============================================================
+// UYGULAMA DURUMU
+// ============================================================
+let state = {
+  selectedScene: null,
+  myCharacters: [],
+  currentLineIndex: 0,
+  waitingForInput: false,
+  lines: [],
+  completedLines: [],
+  ttsEnabled: false
+};
+
+// ============================================================
+// SAHNE SEÇİMİ
+// ============================================================
+function renderSceneGrid() {
+  const sel = document.getElementById('scene-select');
+  PLAY_DATA.scenes.forEach(scene => {
+    const opt = document.createElement('option');
+    opt.value = scene.id;
+    opt.textContent = `Sahne ${scene.id}  —  ${scene.name}`;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', () => {
+    const scene = PLAY_DATA.scenes.find(s => s.id === parseInt(sel.value));
+    if (!scene) return;
+    state.selectedScene = scene;
+    document.getElementById('btn-scene-next').disabled = false;
+    const preview = document.getElementById('scene-preview');
+    const chars = document.getElementById('scene-preview-chars');
+    chars.innerHTML = scene.characters.map(c => `<span>${c}</span>`).join(' &nbsp;·&nbsp; ');
+    preview.classList.add('visible');
+  });
+}
+
+document.getElementById('btn-scene-next').addEventListener('click', () => {
+  showScreen('screen-char');
+  renderCharGrid();
+});
+
+// ============================================================
+// KARAKTER SEÇİMİ
+// ============================================================
+function renderCharGrid() {
+  const scene = state.selectedScene;
+  document.getElementById('char-screen-title').textContent = `"${scene.name}" sahnesinde kim olacaksınız?`;
+  const grid = document.getElementById('char-grid');
+  grid.innerHTML = '';
+  scene.characters.forEach(char => {
+    const btn = document.createElement('button');
+    btn.className = 'char-btn';
+    btn.textContent = char;
+    btn.dataset.char = char;
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('selected');
+      const sel = [...document.querySelectorAll('.char-btn.selected')].map(b => b.dataset.char);
+      state.myCharacters = sel;
+      document.getElementById('btn-char-next').disabled = sel.length === 0;
+    });
+    grid.appendChild(btn);
+  });
+}
+
+document.getElementById('btn-char-back').addEventListener('click', () => {
+  showScreen('screen-scene');
+  state.myCharacters = [];
+});
+
+document.getElementById('btn-char-next').addEventListener('click', () => {
+  showScreen('rehearsal-screen');
+  startRehearsal();
+});
+
+// TTS Toggle
+document.getElementById('tts-toggle').addEventListener('click', () => {
+  const btn   = document.getElementById('tts-toggle');
+  const icon  = btn.querySelector('.tts-icon');
+  const label = btn.querySelector('.tts-label');
+
+  if (state.ttsEnabled) {
+    // Kapat
+    state.ttsEnabled = false;
+    btn.classList.remove('active');
+    icon.textContent = '🔇';
+    label.innerHTML = 'Sesli okuma ve sesli giriş <strong>kapalı</strong>';
+    stopSpeaking();
+    return;
+  }
+
+  // Aç — bu kullanıcı etkileşimi anında hem TTS hem mikrofon iznini al
+  btn.disabled = true;
+  icon.textContent = '⏳';
+  label.innerHTML = 'İzinler alınıyor…';
+
+  // TTS motorunu uyandır (user gesture içinde)
+  if (window.speechSynthesis) {
+    const wake = new SpeechSynthesisUtterance(' ');
+    wake.volume = 0; wake.rate = 10;
+    window.speechSynthesis.speak(wake);
+    setTimeout(() => window.speechSynthesis.cancel(), 200);
+  }
+
+  // Mikrofon iznini al (user gesture içinde — bu kritik)
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(stream => {
+        micStream = stream;
+        micPermissionGranted = true;
+        setupRecognition();
+        // NOT: recognition.start() burada çağrılmıyor
+        // Mic butonu basılınca başlayacak — Android uyumluluğu için
+        state.ttsEnabled = true;
+        btn.disabled = false;
+        btn.classList.add('active');
+        icon.textContent = '🔊';
+        label.innerHTML = 'Sesli okuma ve sesli giriş <strong>açık</strong>';
+        document.getElementById('permission-banner').classList.remove('show');
+      })
+      .catch(() => {
+        // Mikrofon reddedildi — yine de TTS'i aç, sadece mic olmaz
+        micPermissionGranted = false;
+        state.ttsEnabled = true;
+        btn.disabled = false;
+        btn.classList.add('active');
+        icon.textContent = '🔊';
+        label.innerHTML = 'Sesli okuma <strong>açık</strong> (mikrofon izni yok)';
+        document.getElementById('permission-banner').classList.add('show');
+      });
+  } else {
+    // getUserMedia yoksa (eski tarayıcı) — sadece TTS aç
+    micPermissionGranted = false;
+    state.ttsEnabled = true;
+    btn.disabled = false;
+    btn.classList.add('active');
+    icon.textContent = '🔊';
+    label.innerHTML = 'Sesli okuma ve sesli giriş <strong>açık</strong>';
+  }
+});
+
+// ============================================================
+// ÇALIŞMA BAŞLATMA
+// ============================================================
+function startRehearsal() {
+  const scene = state.selectedScene;
+  state.lines = scene.lines;
+  state.currentLineIndex = 0;
+  state.waitingForInput = false;
+  state.completedLines = [];
+
+  const info = document.getElementById('rehearsal-info');
+  info.innerHTML = `<span>Sahne ${scene.id}: ${scene.name}</span> &nbsp;|&nbsp; Karakterleriniz: <span>${state.myCharacters.join(', ')}</span>`;
+
+  document.getElementById('script-container').innerHTML = '';
+  document.getElementById('input-area').style.display = '';
+  document.getElementById('feedback-area').innerHTML = '';
+  document.getElementById('progress-fill').style.width = '0%';
+
+  initSpeechRecognition();
+  advanceScript();
+}
+
+function isMyChar(charName) {
+  return state.myCharacters.includes(charName);
+}
+
+// ============================================================
+// SCRIPT — sadece görünen satırlar eklenir
+// ============================================================
+function appendLineBlock(line, idx) {
+  const container = document.getElementById('script-container');
+  if (line.type === 'direction') {
+    const block = document.createElement('div');
+    block.className = 'line-block stage-direction';
+    block.id = `line-${idx}`;
+    block.textContent = line.text;
+    container.appendChild(block);
+    scrollToBottom();
+    return;
+  }
+  const mine = isMyChar(line.char);
+  const block = document.createElement('div');
+  block.id = `line-${idx}`;
+  block.className = `line-block ${mine ? 'my-turn' : 'other-char'}`;
+  if (mine) block.classList.add('current');
+
+  block.innerHTML = `
+    <div class="char-name ${mine ? 'mine' : 'other'}">${escapeHtml(line.char)}</div>
+    <div class="bubble" id="line-text-${idx}"></div>
+  `;
+  container.appendChild(block);
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  // Input alanı sticky olduğundan window'u en alta kaydır
+  setTimeout(() => {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }, 100);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// SCRIPT ADVANCE
+// ============================================================
+function advanceScript() {
+  while (
+    state.currentLineIndex < state.lines.length &&
+    state.lines[state.currentLineIndex].type === 'direction'
+  ) {
+    appendLineBlock(state.lines[state.currentLineIndex], state.currentLineIndex);
+    state.currentLineIndex++;
+  }
+
+  if (state.currentLineIndex >= state.lines.length) {
+    showCompletion();
+    return;
+  }
+
+  const line = state.lines[state.currentLineIndex];
+  const mine = isMyChar(line.char);
+  updateProgress();
+  appendLineBlock(line, state.currentLineIndex);
+
+  if (mine) {
+    state.waitingForInput = true;
+    const inputLabel = document.getElementById('input-label');
+    inputLabel.textContent = `${line.char} olarak repliğinizi yazın:`;
+    inputLabel.className = 'input-label';
+    const textarea = document.getElementById('user-input');
+    textarea.disabled = false;
+    textarea.value = '';
+    setTimeout(() => textarea.focus(), 100);
+    document.getElementById('btn-submit').disabled = false;
+    document.getElementById('mic-btn').disabled = false;
+    document.getElementById('show-answer-btn').style.display = 'inline-block';
+    document.getElementById('hint-text').textContent = 'Enter ile gönderin';
+    document.getElementById('feedback-area').innerHTML = '';
+  } else {
+    state.waitingForInput = false;
+    const inputLabel = document.getElementById('input-label');
+    inputLabel.textContent = `${line.char} konuşuyor…`;
+    inputLabel.className = 'input-label waiting';
+    document.getElementById('user-input').disabled = true;
+    document.getElementById('btn-submit').disabled = true;
+    document.getElementById('mic-btn').disabled = true;
+    document.getElementById('show-answer-btn').style.display = 'none';
+    document.getElementById('hint-text').textContent = '';
+
+    const textEl = document.getElementById(`line-text-${state.currentLineIndex}`);
+    if (textEl) textEl.innerHTML = escapeHtml(line.text);
+    const block = document.getElementById(`line-${state.currentLineIndex}`);
+    if (block) block.classList.remove('current');
+
+    const speakText = line.text;
+    const speakChar = line.char;
+    state.completedLines.push(state.currentLineIndex);
+    state.currentLineIndex++;
+
+    if (state.ttsEnabled) {
+      speakLine(speakText, speakChar, () => setTimeout(() => advanceScript(), 300));
+    } else {
+      setTimeout(() => advanceScript(), 600);
+    }
+  }
+}
+
+// ============================================================
+// INPUT HANDLING
+// ============================================================
+document.getElementById('btn-submit').addEventListener('click', handleSubmit);
+document.getElementById('user-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!document.getElementById('btn-submit').disabled) handleSubmit();
+  }
+});
+
+function handleSubmit() {
+  if (!state.waitingForInput) return;
+  const userInput = document.getElementById('user-input').value.trim();
+  if (!userInput) return;
+
+  const line = state.lines[state.currentLineIndex];
+  const correct = line.text;
+  const isExact = normalize(userInput) === normalize(correct);
+
+  state.waitingForInput = false;
+  state.completedLines.push(state.currentLineIndex);
+  state.currentLineIndex++;
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('user-input').disabled = true;
+  document.getElementById('mic-btn').disabled = true;
+  document.getElementById('show-answer-btn').style.display = 'none';
+  document.getElementById('hint-text').textContent = '';
+  document.getElementById('feedback-area').innerHTML = '';
+  stopRecording();
+
+  if (isExact) {
+    showResult(true, userInput, correct);
+    setTimeout(() => advanceScript(), 400);
+  } else {
+    document.getElementById('hint-text').textContent = '⏳ Kontrol ediliyor…';
+    checkMeaning(userInput, correct).then(isSame => {
+      document.getElementById('hint-text').textContent = '';
+      showResult(isSame, userInput, correct);
+      setTimeout(() => advanceScript(), 400);
+    });
+  }
+}
+
+function showResult(isCorrect, userInput, correct) {
+  const textEl = document.getElementById(`line-text-${state.currentLineIndex - 1}`);
+  if (textEl) {
+    let html = `<span class="user-said">${escapeHtml(userInput)}</span>`;
+    if (!isCorrect) html += `<br><span class="correct-answer">✓ ${escapeHtml(correct)}</span>`;
+    textEl.innerHTML = html;
+  }
+  const block = document.getElementById(`line-${state.currentLineIndex - 1}`);
+  if (block) {
+    block.classList.remove('current');
+    block.classList.add(isCorrect ? 'completed-ok' : 'completed-fix');
+  }
+}
+
+function normalize(s) {
+  return s.toLowerCase().replace(/[^\wışğüöçı\s]/gi, '').replace(/\s+/g, ' ').trim();
+}
+
+async function checkMeaning(userInput, correct) {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 50,
+        messages: [{ role: 'user', content: `İki Türkçe tiyatro repliği arasında ANLAM FARKI var mı? Sadece "EVET" veya "HAYIR" yaz.\n\nOrijinal: "${correct}"\nKullanıcı: "${userInput}"\n\nAnlam aynıysa HAYIR, farklıysa EVET yaz.` }]
+      })
+    });
+    const data = await res.json();
+    const answer = data.content?.[0]?.text?.trim().toUpperCase() || 'EVET';
+    return answer.includes('HAYIR');
+  } catch {
+    return normalize(userInput) === normalize(correct);
+  }
+}
+
+document.getElementById('show-answer-btn').addEventListener('click', () => {
+  if (!state.waitingForInput) return;
+  const line = state.lines[state.currentLineIndex];
+  document.getElementById('feedback-area').innerHTML =
+    `<div class="feedback-block partial">💡 Doğru replik:<div class="correct-text">${escapeHtml(line.text)}</div></div>`;
+});
+
+// ============================================================
+// METİN OKUMA (TTS)
+// ============================================================
+function turkishToPhonetic(text) {
+  return text
+    .replace(/ığ/g,'uug').replace(/iğ/g,'ig').replace(/uğ/g,'uug').replace(/üğ/g,'uug')
+    .replace(/oğ/g,'og').replace(/öğ/g,'urg').replace(/ağ/g,'aag').replace(/eğ/g,'eg')
+    .replace(/ış/g,'uhsh').replace(/iş/g,'ish').replace(/uş/g,'ush').replace(/üş/g,'uush')
+    .replace(/aş/g,'ash').replace(/eş/g,'esh').replace(/oş/g,'osh').replace(/öş/g,'ursh')
+    .replace(/ıç/g,'uhch').replace(/iç/g,'ich').replace(/uç/g,'uch').replace(/üç/g,'uuch')
+    .replace(/aç/g,'ach').replace(/eç/g,'ech')
+    .replace(/Ğ/g,'G').replace(/Ş/g,'Sh').replace(/Ç/g,'Ch')
+    .replace(/Ö/g,'Ur').replace(/Ü/g,'Uu').replace(/İ/g,'I').replace(/I/g,'Uh')
+    .replace(/ğ/g,'g').replace(/ş/g,'sh').replace(/ç/g,'ch')
+    .replace(/ö/g,'ur').replace(/ü/g,'uu').replace(/ı/g,'uh');
+}
+
+function stopSpeaking() {
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e) {}
+}
+
+function speakLine(text, charName, onDone) {
+  if (!window.speechSynthesis) { if (onDone) onDone(); return; }
+
+  // Speaking indicator
+  const label = document.getElementById('input-label');
+  const indicator = document.createElement('span');
+  indicator.className = 'speaking-indicator';
+  indicator.innerHTML = '<span></span><span></span><span></span><span></span>';
+  label.appendChild(indicator);
+  const cleanup = () => { try { indicator.remove(); } catch(e) {} };
+
+  const voices = window.speechSynthesis.getVoices();
+  const trVoice =
+    voices.find(v => v.name.includes('Emel'))  ||
+    voices.find(v => v.name.includes('Filiz')) ||
+    voices.find(v => v.lang === 'tr-TR' && /google/i.test(v.name)) ||
+    voices.find(v => v.lang === 'tr-TR')       ||
+    voices.find(v => v.lang.startsWith('tr'));
+
+  const isTR  = !!trVoice;
+  const voice = trVoice || voices.find(v => v.lang.startsWith('en')) || voices[0] || null;
+  const lang  = voice ? voice.lang : 'tr-TR';
+
+  const nameText = isTR ? charName : turkishToPhonetic(charName);
+  const lineText = isTR ? text     : turkishToPhonetic(text);
+  const fullText = nameText + '. ' + lineText;
+
+  const utter    = new SpeechSynthesisUtterance(fullText);
+  utter.lang     = lang;
+  utter.rate     = settings.ttsRate || 1.0;
+  utter.pitch    = 1.0;
+  utter.volume   = 1.0;
+  if (voice) utter.voice = voice;
+
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    clearTimeout(watchdog);
+    cleanup();
+    if (onDone) onDone();
+  };
+  const watchdog = setTimeout(finish, 4000 + fullText.length * 90);
+  utter.onend   = finish;
+  utter.onerror = finish;
+
+  window.speechSynthesis.speak(utter);
+}
+
+// ============================================================
+// AYARLAR
+// ============================================================
+const settings = { ttsRate: 1.0, fontSize: 16 };
+
+document.getElementById('settings-btn').addEventListener('click', () => {
+  document.getElementById('settings-modal').classList.add('open');
+});
+document.getElementById('settings-close').addEventListener('click', () => {
+  document.getElementById('settings-modal').classList.remove('open');
+});
+document.getElementById('settings-modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('settings-modal'))
+    document.getElementById('settings-modal').classList.remove('open');
+});
+
+// Hız seçenekleri
+document.getElementById('speed-opts').addEventListener('click', (e) => {
+  const opt = e.target.closest('.setting-opt');
+  if (!opt) return;
+  document.querySelectorAll('#speed-opts .setting-opt').forEach(b => b.classList.remove('active'));
+  opt.classList.add('active');
+  settings.ttsRate = parseFloat(opt.dataset.val);
+});
+
+// Font büyüklüğü seçenekleri
+document.getElementById('font-opts').addEventListener('click', (e) => {
+  const opt = e.target.closest('.setting-opt');
+  if (!opt) return;
+  document.querySelectorAll('#font-opts .setting-opt').forEach(b => b.classList.remove('active'));
+  opt.classList.add('active');
+  settings.fontSize = parseInt(opt.dataset.val);
+  document.documentElement.style.setProperty('--fs', settings.fontSize + 'px');
+});
+
+// ============================================================
+// SES TANIMA (Speech Recognition)
+// ============================================================
+let recognition = null;
+let isRecording = false;
+let micPermissionGranted = false;
+let micStream = null;
+let silenceTimer = null;
+let finalTranscript = '';
+
+function initSpeechRecognition() {
+  document.getElementById('mic-btn').disabled = false;
+}
+
+// Toggle açılınca çağrılır — recognition oluşturulur ama henüz start edilmez
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+
+  recognition = new SR();
+  recognition.lang = 'tr-TR';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (e) => {
+    if (!isRecording) return;
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    document.getElementById('user-input').value = finalTranscript || interim;
+    clearTimeout(silenceTimer);
+    if (finalTranscript) {
+      silenceTimer = setTimeout(() => {
+        stopRecording();
+        setTimeout(() => { if (state.waitingForInput) handleSubmit(); }, 200);
+      }, 1800);
+    }
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'permission-denied') {
+      document.getElementById('permission-banner').classList.add('show');
+      isRecording = false;
+      const btn = document.getElementById('mic-btn');
+      btn.classList.remove('recording'); btn.textContent = '🎤';
+    }
+  };
+
+  recognition.onend = () => {
+    if (!isRecording) {
+      const btn = document.getElementById('mic-btn');
+      if (btn) { btn.classList.remove('recording'); btn.textContent = '🎤'; }
+    } else {
+      // Aktif dinleme sırasında tarayıcı bitirdiyse yeniden başlat
+      try { recognition.start(); } catch(e) {}
+    }
+  };
+}
+
+function startRecording() {
+  if (!micPermissionGranted || !micStream || !recognition) {
+    document.getElementById('hint-text').textContent = '⚠ Önce sesli giriş butonunu açın';
+    return;
+  }
+  if (isRecording) return;
+
+  finalTranscript = '';
+  clearTimeout(silenceTimer);
+
+  try {
+    recognition.start();
+  } catch(e) {
+    // Zaten çalışıyorsa (onend döngüsü) sadece isRecording'i aç
+  }
+
+  isRecording = true;
+  const btn = document.getElementById('mic-btn');
+  btn.classList.add('recording');
+  btn.textContent = '⏹';
+  document.getElementById('hint-text').textContent = '🔴 Dinliyorum…';
+}
+
+function stopRecording() {
+  clearTimeout(silenceTimer);
+  isRecording = false;
+  const btn = document.getElementById('mic-btn');
+  if (btn) { btn.classList.remove('recording'); btn.textContent = '🎤'; }
+  const hint = document.getElementById('hint-text');
+  if (hint && state.waitingForInput) hint.textContent = 'Enter ile gönderin';
+  try { if (recognition) recognition.stop(); } catch(e) {}
+}
+
+document.getElementById('mic-btn').addEventListener('click', function() {
+  if (isRecording) stopRecording();
+  else startRecording();
+});
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgress() {
+  const total = state.lines.filter(l => l.type === 'line' && isMyChar(l.char)).length;
+  const done  = state.completedLines.filter(idx => {
+    const l = state.lines[idx];
+    return l && l.type === 'line' && isMyChar(l.char);
+  }).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ============================================================
+// COMPLETION
+// ============================================================
+function showCompletion() {
+  const container = document.getElementById('script-container');
+  const box = document.createElement('div');
+  box.className = 'completion-box';
+  box.innerHTML = `
+    <h2>🪞 Tebrikler!</h2>
+    <p>Sahneyi başarıyla tamamladınız.</p>
+    <button class="btn-primary" onclick="restartScene()">↺ Yeniden Başla</button>
+    <button class="btn-ghost" onclick="goToStart()" style="margin-left:0.75rem">⌂ Ana Sayfa</button>
+  `;
+  container.appendChild(box);
+  document.getElementById('input-area').style.display = 'none';
+  document.getElementById('progress-fill').style.width = '100%';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ============================================================
+// NAVİGASYON
+// ============================================================
+document.getElementById('btn-restart').addEventListener('click', restartScene);
+document.getElementById('btn-home').addEventListener('click', goToStart);
+
+function restartScene() {
+  stopRecording(); stopSpeaking();
+  document.getElementById('input-area').style.display = '';
+  startRehearsal();
+}
+
+function goToStart() {
+  stopRecording(); stopSpeaking();
+  // micStream'i koru — izin sıfırlanmasın
+  document.getElementById('input-area').style.display = '';
+  state.selectedScene = null;
+  state.myCharacters = [];
+  document.getElementById('scene-select').value = '';
+  document.getElementById('scene-preview').classList.remove('visible');
+  document.getElementById('btn-scene-next').disabled = true;
+  showScreen('screen-scene');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// BAŞLATMA
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderSceneGrid();
+  // Ses listesini önceden yükle
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+});
+</script>
+</body>
+</html>
